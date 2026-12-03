@@ -31,6 +31,9 @@ gitchk.txt
 tmp/
 *.log
 
+# 例外：测试日志是「真实运行过」的证据，随仓库提交
+!tests/logs/*.log
+
 # 编辑器与系统
 .vscode/
 .idea/
