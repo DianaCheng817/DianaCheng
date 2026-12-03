@@ -37,7 +37,7 @@
 | 业务场景 | 禾丰种植合作社灌溉计划与田间真实湿度（合成训练案例） |
 | 核心结论 | 首期只做观测解释与灌溉建议、系统只读、异常不驱动执行 |
 | 技术栈 | FastAPI + 本地 Ollama（不可用时模板降级）+ 词元打分 RAG + NetworkX 知识图谱 + 8 条 Harness 规则 + JWT 分层权限 |
-| 测试 | 三层 21 项自动化用例全通过，日志入库 `planting/tests/logs/` |
+| 测试 | 三层 23 项自动化用例全通过，日志入库 `planting/tests/logs/` |
 | 部署 | `Dockerfile` + `render.yaml` 蓝图，平台侧授权后分配公网地址 |
 | 许可证 | MIT（见 `planting/LICENSE`） |
 

@@ -327,6 +327,7 @@ python src\tools\check_docs.py      # 原有文档自检（证据编号、图片
 ## 测试与验证
 
 测试全部基于 Python 标准库 `unittest`，不额外引入测试框架；依赖仅 `requirements.txt` 所列运行包。
+面向课程提交的测试说明见根目录 **[测试工具使用报告.md](测试工具使用报告.md)**（工具与版本、测试对象、执行步骤、结果、结果截图、结论）。
 
 ```powershell
 python tests\run_all.py                 # 全部用例
@@ -340,6 +341,7 @@ python tests\run_all.py -p "test_03*"   # 只跑 HTTP 端到端
 | HTTP 端到端 | `tests/test_03_http.py` | 自动拉起 8123 端口 | 探活、首页、Wiki 只读、公开检索、未登录拦截、注册→登录→问答、Harness 接口 |
 
 - 每次运行的完整日志写入 `tests/logs/run-*.log` 并随仓库提交，作为「真实运行过」的证据；
+- 真实模型调用留痕写入 `logs/agent-trace.jsonl`（模型名、通道、耗时、召回证据、合规得分），可用 `python scripts\llm_trace.py` 复现；
 - 测试明细与失败修复记录见 [`docs/06-测试/测试评估报告.md`](docs/06-测试/测试评估报告.md)；
 - 测试约定与已知限制见 [`tests/README.md`](tests/README.md)。
 

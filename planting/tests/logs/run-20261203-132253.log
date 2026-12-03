@@ -1,0 +1,62 @@
+================================================================
+测试时间：2026-12-03 13:22:54
+提交版本：9ee0311
+运行环境：Python 3.13.18 / Windows-11-10.0.26200-SP0
+================================================================
+
+test_dockerfile_instructions (test_01_contract.ContractTest.test_dockerfile_instructions)
+Dockerfile 至少包含基础镜像、端口与启动命令。 ... ok
+test_docs_numbering (test_01_contract.ContractTest.test_docs_numbering)
+docs 目录下 01–07 编号文档齐全，避免交付物断号。 ... ok
+test_evidence_naming (test_01_contract.ContractTest.test_evidence_naming)
+证据图片必须按「类型-截图-两位编号-主题」命名（课程组统一要求）。 ... ok
+test_license_body (test_01_contract.ContractTest.test_license_body)
+LICENSE 必须是 MIT 全文且写明年份与作者。 ... ok
+test_llm_trace_record (test_01_contract.ContractTest.test_llm_trace_record)
+真实模型调用留痕至少一条，且含模型名与通道字段。 ... ok
+test_no_oversized_file (test_01_contract.ContractTest.test_no_oversized_file)
+单文件不超过 50MB，避免推送被平台拒绝。 ... ok
+test_no_real_secret (test_01_contract.ContractTest.test_no_real_secret)
+.env.example 只能放占位值，不能出现真实密钥。 ... ok
+test_readme_sections (test_01_contract.ContractTest.test_readme_sections)
+README 六要素章节必须存在。 ... ok
+test_required_files_exist (test_01_contract.ContractTest.test_required_files_exist)
+六件套 + 工程文件必须齐备。 ... ok
+test_test_tool_report (test_01_contract.ContractTest.test_test_tool_report)
+测试工具使用报告必须含五要素，且放在仓根目录。 ... ok
+test_all_stage_tasks_pass_harness (test_02_domain.DomainTest.test_all_stage_tasks_pass_harness)
+六个关卡模板输出必须全部通过合规校验。 ... ok
+test_chat_fallback_chain (test_02_domain.DomainTest.test_chat_fallback_chain)
+模板兜底链路必须返回来源字段与合规回答（模拟模型不可用）。 ... ok
+test_harness_positive_and_negative (test_02_domain.DomainTest.test_harness_positive_and_negative)
+合规文本放行，越界文本必须阻断。 ... ok
+test_rag_recall (test_02_domain.DomainTest.test_rag_recall)
+五个业务关键词均应召回证据块，且块字段完整。 ... ok
+test_verify_script_all_pass (test_02_domain.DomainTest.test_verify_script_all_pass)
+阶段验证脚本必须 0 失败。 ... ok
+test_01_health (test_03_http.HttpE2ETest.test_01_health)
+/health 返回统一结构并带图谱统计。 ... ok
+test_02_index_page (test_03_http.HttpE2ETest.test_02_index_page)
+首页返回前端单页。 ... ok
+test_03_wiki_readonly (test_03_http.HttpE2ETest.test_03_wiki_readonly)
+访客可读取 Wiki 角色列表。 ... ok
+test_04_rag_search (test_03_http.HttpE2ETest.test_04_rag_search)
+公开检索接口能召回证据块。 ... ok
+test_05_anonymous_blocked (test_03_http.HttpE2ETest.test_05_anonymous_blocked)
+未登录访问问答接口必须被拦截。 ... ok
+test_06_register_login_me (test_03_http.HttpE2ETest.test_06_register_login_me)
+注册 → 登录 → 读取本人信息。 ... ok
+test_07_chat_with_token (test_03_http.HttpE2ETest.test_07_chat_with_token)
+带令牌问答返回合规回答与来源。 ... ok
+test_08_harness_endpoint (test_03_http.HttpE2ETest.test_08_harness_endpoint)
+违规文本在接口层被判定不通过。 ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 3.751s
+
+OK
+
+----------------------------------------------------------------
+合计 23 项 / 失败 0 项 / 跳过 0 项
+日志已保存：tests\logs\run-20261203-132253.log
+----------------------------------------------------------------

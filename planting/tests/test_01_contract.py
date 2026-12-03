@@ -13,6 +13,7 @@
 
 from __future__ import annotations   # 类型注解延迟求值
 
+import json                          # 校验模型调用留痕字段
 import re                            # 校验证据文件命名
 import unittest                      # 标准库测试框架
 from pathlib import Path             # 路径计算
@@ -38,6 +39,8 @@ class ContractTest(unittest.TestCase):
             "CHANGELOG.md",                 # 版本记录
             "app/main.py",                  # 服务入口
             "tests/README.md",              # 测试说明
+            "测试工具使用报告.md",            # 课程要求的测试工具使用报告（放仓根目录）
+            "logs/agent-trace.jsonl",       # 真实模型调用留痕
         ]
         for rel in required:                # 逐项断言存在
             with self.subTest(file=rel):
@@ -60,15 +63,34 @@ class ContractTest(unittest.TestCase):
         self.assertTrue((docs / "06-测试" / "测试评估报告.md").exists(), "缺少测试评估报告")
 
     def test_evidence_naming(self) -> None:
-        """证据图片必须按 ui-/issue-/pr- 前缀 + 两位序号 + 语义命名。"""
+        """证据图片必须按「类型-截图-两位编号-主题」命名（课程组统一要求）。"""
         evidence = ROOT / "docs" / "evidence"
         self.assertTrue((evidence / "README.md").exists(), "证据目录缺少 README 说明")
-        pattern = re.compile(r"^(ui|issue|pr)-\d{2}-[0-9A-Za-z\u4e00-\u9fa5_-]+\.(png|jpg|jpeg)$")
+        pattern = re.compile(r"^(UI|Issue|PR)-截图-\d{2}-.+\.(png|jpg|jpeg)$")
         for img in evidence.glob("*"):
             if img.suffix.lower() not in {".png", ".jpg", ".jpeg"}:
                 continue                    # 跳过说明文件
             with self.subTest(image=img.name):
                 self.assertRegex(img.name, pattern, f"证据图片命名不符合规范：{img.name}")
+
+    def test_test_tool_report(self) -> None:
+        """测试工具使用报告必须含五要素，且放在仓根目录。"""
+        report = ROOT / "测试工具使用报告.md"
+        self.assertTrue(report.exists(), "缺少根目录下的 测试工具使用报告.md")
+        text = report.read_text(encoding="utf-8")
+        for element in ["工具名称", "测试对象", "执行步骤", "结果", "结论"]:
+            with self.subTest(element=element):
+                self.assertIn(element, text, f"报告缺少「{element}」要素")
+
+    def test_llm_trace_record(self) -> None:
+        """真实模型调用留痕至少一条，且含模型名与通道字段。"""
+        trace = ROOT / "logs" / "agent-trace.jsonl"
+        lines = [line for line in trace.read_text(encoding="utf-8").splitlines() if line.strip()]
+        self.assertGreaterEqual(len(lines), 1, "留痕文件为空，说明未跑过真实调用")
+        record = json.loads(lines[0])
+        for key in ["time", "model", "channel", "harness_passed"]:
+            with self.subTest(key=key):
+                self.assertIn(key, record, f"留痕缺少字段 {key}")
 
     def test_license_body(self) -> None:
         """LICENSE 必须是 MIT 全文且写明年份与作者。"""
