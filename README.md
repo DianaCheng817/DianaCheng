@@ -2,7 +2,9 @@
 
 成御萌（学号 f25011102）的课程仓库。**本仓库包含两大部分：开源创新思维课程的选题项目，以及往期课程作业归档。**
 
-> 选题项目请直接看 [`planting/`](planting/README.md)：禾丰种植合作社种植灌溉与农事记录调研智能体（FastAPI + RAG + 知识图谱 + Harness + 分层权限），含完整业务挖掘、现场调研、技术方案、测试与部署配置。
+> **选题项目已独立成仓：[`DianaCheng817/planting-agent`](https://github.com/DianaCheng817/planting-agent)** —— 仓库名即项目名，根目录只有代码、文档与证据（历史由本仓 `planting/` 抽取，提交记录完整保留）。本仓 `planting/` 作为镜像保留，保证旧链接仍可访问。
+>
+> 选题项目在本仓的入口：[`planting/`](planting/README.md)：禾丰种植合作社种植灌溉与农事记录调研智能体（FastAPI + RAG + 知识图谱 + Harness + 分层权限），含完整业务挖掘、现场调研、技术方案、测试与部署配置。
 
 ## 一、目录导览
 
