@@ -10,7 +10,7 @@
 
 | 目录 | 性质 | 文件数 | 内容说明 |
 | --- | --- | --- | --- |
-| **`planting/`** | **选题项目（主要交付）** | 92 | 种植灌溉与农事记录：`docs/01–07` 阶段文档、`app/` 可运行服务、`tests/` 三层测试、`Dockerfile` 与部署配置 |
+| **`planting/`** | **选题项目（主要交付）** | 92 | 种植灌溉与农事记录：`docs/01–08` 阶段文档、`app/` 可运行服务、`tests/` 三层测试、`Dockerfile` 与部署配置 |
 | `coursework/` | 往期作业归档 | 92 | 其他课程作业与个人材料，统一收口到本目录，不计入选题工作量 |
 | `同学的作业/` | 他人提交 | 1 | 协作者通过 PR 提交的作业说明 |
 | `_shots/` | 截图原料 | — | 界面截图原图（正式证据已归档到 `planting/docs/evidence/`） |
@@ -34,11 +34,12 @@
 
 | 项 | 内容 |
 | --- | --- |
+| 版本 | 产品版本 1.0.0（对应 `config.yaml` 的 `app.version`）；仓库迭代 v0.4.0（对应 Git 标签） |
 | 业务场景 | 禾丰种植合作社灌溉计划与田间真实湿度（合成训练案例） |
 | 核心结论 | 首期只做观测解释与灌溉建议、系统只读、异常不驱动执行 |
 | 技术栈 | FastAPI + 本地 Ollama（不可用时模板降级）+ 词元打分 RAG + NetworkX 知识图谱 + 8 条 Harness 规则 + JWT 分层权限 |
 | 测试 | 三层 23 项自动化用例全通过，日志入库 `planting/tests/logs/` |
-| 部署 | `Dockerfile` + `render.yaml` 蓝图，平台侧授权后分配公网地址 |
+| 部署 | Railway（已上线）：https://planting-agent-production.up.railway.app/ ；`render.yaml` 蓝图保留为备选（未启用） |
 | 许可证 | MIT（见 `planting/LICENSE`） |
 
 快速运行：

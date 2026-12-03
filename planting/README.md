@@ -9,7 +9,7 @@
 
 | 项目状态 | 说明 |
 | --- | --- |
-| 版本 | v0.4.0，阶段演进见 [CHANGELOG.md](CHANGELOG.md) |
+| 版本 | 产品版本 1.0.0（对应 `config.yaml` 的 `app.version`）；仓库迭代 v0.4.0（对应 Git 标签），阶段演进见 [CHANGELOG.md](CHANGELOG.md) |
 | 许可证 | MIT，见 [LICENSE](LICENSE) |
 | 测试 | 三层测试（契约 / 领域 / 端到端）全通过，日志入库于 `tests/logs/` |
 | 贡献规范 | 提交信息、分支、测试要求见 [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -30,7 +30,7 @@
 ```
 planting/
 ├── README.md                      本文件：项目概览与索引
-├── docs/                          五份交付文档
+├── docs/                          八份阶段交付文档与商务材料
 │   ├── 01-业务挖掘.md              业务机会、现状基线、立项与决策链
 │   ├── 02-访谈记录.md              六角色 × 六问访谈记录、角色地图、矛盾陈述
 │   ├── 03-现场调研分析.md          四来源收敛表、证据台账、问题清单
@@ -46,7 +46,7 @@ planting/
     └── tools/check_docs.py         文档自检（证据编号、图片、SVG）
 ```
 
-v0.4.0 新增的交付目录：
+仓库迭代标签 v0.4.0 新增的交付目录：
 
 ```
 planting/
@@ -67,7 +67,9 @@ planting/
 
 ---
 
-## 五份文档在回答什么
+## 阶段文档索引
+
+### 调研与方案（01–05）
 
 | 文档 | 回答的问题 | 核心交付 |
 | --- | --- | --- |
@@ -76,6 +78,26 @@ planting/
 | [03 现场调研分析](docs/03-现场调研分析.md) | 四份材料是否互相支持？哪些结论还立不住？ | 四来源收敛表、36 条证据台账、P0/P1/P2 问题清单 |
 | [04 项目原有资料](docs/04-项目原有资料.md) | 手上到底有哪些原始材料？还缺什么？ | 4 份案例资料全文 + 资料取得状态表 |
 | [05 现状流程图](docs/05-现状流程图.md) | 现在的流程怎么走？谁在哪儿做判断、判断失败流向哪？瓶颈在谁手上？ | 现状流程图（SVG + Mermaid，含 5 个判断菱形与是/否分支）、节点表、异常路径表、判断口径表 |
+
+### 实现与测试（06–08）
+
+| 文档 | 回答的问题 | 核心交付 |
+| --- | --- | --- |
+| [06 技术方案](docs/06-技术方案.md) | 系统怎么分层、数据模型与接口怎么设计？ | 分层架构、接口清单、RAG 与图谱设计（另有 `.docx` 版） |
+| [07 智能体提示词](docs/07-智能体提示词.md) | 模型被要求怎么说话？为什么这样约束？ | 系统提示词、输出格式约束、Harness 规则对应关系 |
+| [08 项目一页纸](docs/08-项目一页纸.md) | 一页之内怎么讲清这个项目？ | 五要素摘要、价值主张、范围边界 |
+| [测试工具使用报告](测试工具使用报告.md) | 用什么工具测、怎么测、结果如何？ | 三层 23 项用例、64 项在线断言、真实模型调用留痕 |
+| [测试评估报告](docs/06-测试/测试评估报告.md) | 测试范围、通过率与失败项怎么记录？ | 三层用例结果、失败修复记录、证据索引 |
+| [评审整改对照表](docs/06-测试/整改对照表.md) | 评审提出的每一项问题对应哪里整改？ | 扣分项 → 整改措施 → 可核验证据 |
+| [整改执行手册](docs/06-测试/整改执行手册.md) | 剩余整改项怎么按顺序落地？ | 8 项任务的目的 / 步骤 / 验收 / 常见坑 |
+| [证据目录登记](docs/evidence/README.md) | 界面与 Issue/PR 截图如何命名和登记？ | 证据命名规范、登记表与对应接口 |
+
+### 商务材料
+
+| 材料 | 回答的问题 | 核心交付 |
+| --- | --- | --- |
+| [项目一页纸-已填写.csv](docs/项目一页纸-已填写.csv) / [项目一页纸-纯文本.txt](docs/项目一页纸-纯文本.txt) | 一页纸的可编辑版本在哪？ | 五要素摘要的 CSV / 纯文本格式 |
+| [报价包](docs/报价包/) | 成本、人天、报价与谈判底线怎么算？ | 成本拆解、人天与单价、Token 月成本、部署方案对比、推荐配置、客户 ROI、正式报价单、谈判底线 |
 
 ---
 
@@ -251,6 +273,18 @@ python run.py
 
 ### 部署上线
 
+| 项 | 当前状态 |
+| --- | --- |
+| 线上地址 | https://planting-agent-production.up.railway.app/ |
+| 部署平台 | Railway（服务根目录 `planting/`，push 自动部署） |
+| 部署日期 | 2026-11-19 |
+| 健康检查 | `/health` 返回 200，图谱 78 节点 |
+| 备选方案 | Render（`render.yaml` 已入库但未启用，作为迁移备份） |
+
+> 免费实例休眠：首次访问需等 30–60 秒冷启动，不是服务挂了；
+> 云端未启用 Ollama：容器内无本地模型，问答自动走证据模板，服务不中断；
+> 环境变量：`JWT_SECRET`（必须随机）、`ADMIN_USERNAME`、`ADMIN_PASSWORD` 均在平台控制台配置，不入库。
+
 容器方式：
 
 ```bash
@@ -258,21 +292,21 @@ docker build -t planting-agent .
 docker run -p 8000:8000 --env-file .env planting-agent
 ```
 
-托管平台（Render / Railway 等）：
+托管平台（Railway / Render）：
 1. 推送本仓库后新建服务，构建命令 `pip install -r requirements.txt`，启动命令 `uvicorn app.main:app --host 0.0.0.0 --port ${PORT}`；
 2. 在平台环境变量中配置 `JWT_SECRET`、`ADMIN_USERNAME`、`ADMIN_PASSWORD`，按需配置远程模型；
 3. 平台分配的公网地址即 MVP 可访问网址；本地无 Ollama 时问答自动走证据模板，不影响服务可用性。
 
-**Render 一键部署（推荐，本仓库已内置 `render.yaml` 蓝图）**：
+**Render 备选方案（未启用，本仓库已内置 `render.yaml` 蓝图作为迁移备份）**：
 
 1. 用 GitHub 账号登录 <https://render.com>，进入 Dashboard → New → **Blueprint**；
 2. 授权 Render 访问 `DianaCheng817/DianaCheng`，选择包含 `planting/render.yaml` 的仓库；
 3. Render 读取蓝图后自动创建名为 `planting-agent` 的免费 Web 服务（rootDir 为 `planting`）；
 4. 在服务的 Environment 页补齐 `ADMIN_USERNAME`、`ADMIN_PASSWORD`（蓝图已自动注入随机 `JWT_SECRET`），按需配置远程模型；
-5. 部署完成后，Render 分配形如 `https://planting-agent-xxxx.onrender.com` 的公网地址，即为 MVP 网址；
+5. 若启用备选方案，Render 会分配形如 `https://planting-agent-xxxx.onrender.com` 的公网地址；当前线上地址以 Railway 为准；
 6. 打开该地址验证：首页 `/`、`/docs`、`/health`、Wiki 浏览、注册登录与问答链路。
 
-**Railway 一键部署（备选，当前网络下 Railway 可达）**：
+**Railway 部署步骤（当前使用）**：
 
 1. 用 GitHub / Google / 邮箱登录 <https://railway.com>；
 2. New Project → **Deploy from GitHub repo** → 授权并选择 `DianaCheng817/DianaCheng`；
