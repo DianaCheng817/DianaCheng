@@ -7,6 +7,14 @@
 - **覆盖阶段**：01 业务挖掘（3 项任务，78 / 72 / 78）、02 现场调研（3 项任务，72 / 72 / 72）
 - **资料性质**：合成训练案例，只读核对与人工交接，**不代表真实授权、业务执行或客户验收**
 
+| 项目状态 | 说明 |
+| --- | --- |
+| 版本 | v0.4.0，阶段演进见 [CHANGELOG.md](CHANGELOG.md) |
+| 许可证 | MIT，见 [LICENSE](LICENSE) |
+| 测试 | 三层测试（契约 / 领域 / 端到端）全通过，日志入库于 `tests/logs/` |
+| 贡献规范 | 提交信息、分支、测试要求见 [CONTRIBUTING.md](CONTRIBUTING.md) |
+| 证据 | 界面与贡献证据见 [docs/evidence](docs/evidence/README.md) |
+
 ---
 
 ## 一句话结论
@@ -36,6 +44,25 @@ planting/
     ├── data/process-model.json     流程模型数据（节点 / 异常 / 瓶颈）
     ├── diagram/build_flow_svg.py   SVG 渲染脚本（仅标准库）
     └── tools/check_docs.py         文档自检（证据编号、图片、SVG）
+```
+
+v0.4.0 新增的交付目录：
+
+```
+planting/
+├── tests/                         三层测试（契约 / 领域 / 端到端）与运行日志
+│   ├── test_01_contract.py        静态契约：交付物、README 六要素、证据命名
+│   ├── test_02_domain.py          领域逻辑：Harness 正负样本、RAG、关卡、兜底
+│   ├── test_03_http.py            HTTP 端到端：探活、权限、注册登录、问答
+│   ├── run_all.py                 测试总入口，日志写入 tests/logs/
+│   └── logs/                      每次运行的完整日志（证据，随仓库提交）
+├── docs/
+│   ├── 06-测试/测试评估报告.md      测试范围、用例、通过率、失败修复记录
+│   └── evidence/                  界面与 Issue/PR 证据（含命名规范）
+├── .github/                       Issue 模板与 PR 模板
+├── LICENSE                        MIT
+├── CONTRIBUTING.md                提交、分支、测试与证据规范
+└── CHANGELOG.md                   版本演进记录
 ```
 
 ---
@@ -283,6 +310,7 @@ docker run -p 8000:8000 --env-file .env planting-agent
 ### 验证与产出
 
 ```powershell
+python tests\run_all.py             # 三层测试总入口，日志落盘 tests/logs/
 python scripts\verify.py            # 离线验证：配置 / 图谱 / Harness / 关卡 / RAG / 鉴权 / 问答模板
 python scripts\verify.py --online   # 在线验证：额外覆盖 HTTP 接口、权限拦截、登录与问答
 python scripts\build_docx.py        # 技术方案 md -> docx
@@ -293,6 +321,42 @@ python src\tools\check_docs.py      # 原有文档自检（证据编号、图片
 
 不做「更聪明的模型」，做「不会编造的流程」：检索只召回已归档证据，模型输出先过 Harness，
 未通过即丢弃并改走证据模板，因此不合规内容永远不会到达调用方。
+
+---
+
+## 测试与验证
+
+测试全部基于 Python 标准库 `unittest`，不额外引入测试框架；依赖仅 `requirements.txt` 所列运行包。
+
+```powershell
+python tests\run_all.py                 # 全部用例
+python tests\run_all.py -p "test_03*"   # 只跑 HTTP 端到端
+```
+
+| 层次 | 文件 | 需要启动服务 | 覆盖 |
+| --- | --- | --- | --- |
+| 静态契约 | `tests/test_01_contract.py` | 否 | 交付物清单、README 六要素、文档编号、证据命名、LICENSE、密钥泄漏、Dockerfile、体积红线 |
+| 领域逻辑 | `tests/test_02_domain.py` | 否 | `verify.py` 全量通过、Harness 正负样本、RAG 召回、六关卡生成、模板兜底 |
+| HTTP 端到端 | `tests/test_03_http.py` | 自动拉起 8123 端口 | 探活、首页、Wiki 只读、公开检索、未登录拦截、注册→登录→问答、Harness 接口 |
+
+- 每次运行的完整日志写入 `tests/logs/run-*.log` 并随仓库提交，作为「真实运行过」的证据；
+- 测试明细与失败修复记录见 [`docs/06-测试/测试评估报告.md`](docs/06-测试/测试评估报告.md)；
+- 测试约定与已知限制见 [`tests/README.md`](tests/README.md)。
+
+## 已知局限
+
+1. **未接真实业务数据**：36 条事实与全部基线数值来自合成训练案例，量化结论均标「待样本验证」，不得当作客户承诺；
+2. **模型能力弱**：本地 Ollama 使用 `qwen3:0.6b` 小模型，复杂推理易漂移，因此输出必须过 Harness；线上无模型时走证据模板，回答偏保守；
+3. **RAG 为轻量实现**：词元打分检索，未接向量库，长文档召回精度有限，`top_k` 固定 5；
+4. **部署依赖免费额度**：Render / Railway 免费实例会休眠，首次访问需等待 30–60 秒冷启动；
+5. **测试覆盖不均**：后端接口与领域逻辑有自动化用例，前端交互仅做可访问性检查，无 UI 自动化；
+6. **开源贡献证据待补**：Issue / PR 记录需真实提交后截图归档，当前 `docs/evidence` 仅登记待补计划。
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)，Copyright (c) 2026 成御萌 (DianaCheng, f25011102)。
+
+文档中的企业、角色、数值均为合成训练案例，引用或二次分发请保留本声明与免责声明。
 
 ---
 
