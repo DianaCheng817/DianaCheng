@@ -18,7 +18,7 @@ from app.auth.deps import get_current_user, require_role   # 鉴权依赖
 from app.auth.security import issue_token                  # 令牌签发
 from app.auth.store import ADMIN, USER, store              # 台账与角色常量
 from app.core.config import config                         # 注册开关配置
-from app.core.exceptions import BizError   # 业务异常
+from app.core.exceptions import BizError, ValidationBizError   # 业务异常
 from app.core.response import ok                           # 统一成功结构
 
 router = APIRouter(prefix="/api", tags=["鉴权与管理"])   # 统一 /api 前缀，auth 与 admin 分组挂在其下

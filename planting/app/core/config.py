@@ -101,6 +101,7 @@ class RagConfig(BaseModel):
     top_k: int = 5                  # 单次问答注入的证据块上限
     doc_chunk_chars: int = 300      # 文档切块目标字符长度
     docs_dir: str = "./docs"        # 参与检索的调研文档目录
+    min_overlap: int = 2            # 问答判定的最低词元重叠数，低于该值视为「知识库无依据」
 
 
 class AppConfig(BaseModel):

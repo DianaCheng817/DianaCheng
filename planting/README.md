@@ -1,4 +1,6 @@
-# 种植灌溉与农事记录 · 业务挖掘与现场调研资料包
+# 种植灌溉与农事记录 · 调研智能体 MVP
+
+> 本仓库是《开源创新思维》课程卓越班综合项目的**独立选题仓库**（`planting-agent`），提交历史由课程总仓 `DianaCheng` 的 `planting/` 目录完整抽取而来，只保留与选题相关的代码、文档与证据。线上地址：<https://planting-agent-production.up.railway.app/>
 
 禾丰种植合作社的种植灌溉与农事记录场景，从「想上 AI」到「值得验证的业务需求」的完整调查材料。
 
@@ -28,7 +30,7 @@
 ## 目录结构
 
 ```
-planting/
+planting-agent/
 ├── README.md                      本文件：项目概览与索引
 ├── docs/                          八份阶段交付文档与商务材料
 │   ├── 01-业务挖掘.md              业务机会、现状基线、立项与决策链
@@ -49,7 +51,7 @@ planting/
 仓库迭代标签 v0.4.0 新增的交付目录：
 
 ```
-planting/
+planting-agent/
 ├── tests/                         三层测试（契约 / 领域 / 端到端）与运行日志
 │   ├── test_01_contract.py        静态契约：交付物、README 六要素、证据命名
 │   ├── test_02_domain.py          领域逻辑：Harness 正负样本、RAG、关卡、兜底
@@ -189,13 +191,22 @@ python src\tools\check_docs.py
 | ① FastAPI | `app/main.py` + `app/api/`，统一 `ok/data/error` 返回结构，`/docs` 可在线试调 |
 | ② Harness | `app/harness/`，H2–H8 八条规则加权评分，未通过即阻断并回退证据模板 |
 | ③ 知识库：RAG + LLM + Wiki | `app/rag/` 文档切块与召回；`app/llm/` 本地 Ollama / 远程兼容接口 / 模板降级三通道；`app/kg/` 知识图谱提供 Wiki 视角（角色、事实、机会、指标、流程） |
-| ④ 分层权限 | `app/auth/`，管理员 admin（SaaS：用户管理、图谱维护、审计）、注册用户 user（问答与生成）、访客 guest（只读浏览 Wiki） |
+| ④ 分层权限 | `app/auth/`，管理员 admin（SaaS：用户管理、图谱维护、审计、Harness 测试台）、注册用户 user（问答、关卡答卷）、访客 guest（只读浏览 Wiki / 图谱 / 检索预览） |
 | ⑤ 在线网址 | 容器化部署，托管平台注入 `PORT` 即可对外访问；见下文「部署上线」 |
+
+### 前端工作台（登录 + 十页）
+
+- **入口分离**：`/login` 是独立登录 / 注册页（左品牌说明 + 右表单 + 演示账号 + 「以访客身份浏览」），页头不再挂登录框；`/` 是登录后的工作台。
+- **工作台形态**：左侧固定导航（工作台 / 知识库 / 质量与合规 / 系统管理四组）+ 右侧内容区，按角色动态显隐菜单。
+- **十个页面**：总览、智能问答、关卡答卷、Wiki 浏览、知识图谱、检索预览、Harness 测试台、用户管理、事实与图谱维护、审计日志。
+- **知识图谱**：ECharts 力导向图，8 类节点（访谈角色 / 访谈事实 / 指标基线 / 业务机会 / 硬边界规则 / 决策链 / 待补事项 / 现状流程）分色，图例可筛选，点击节点下钻关联；「待补事项」默认收起，避免无连线节点散落。
+- **问答可信化**：先检索、再判「有无依据」（`rag.min_overlap`），无依据直接明确拒答并给覆盖主题与建议问法；有依据也必须带 `fNN` 引用，否则补引用脚注；未过 Harness 整段回退证据模板。
+- 前端资源全部本地打包（`echarts.min.js` 随仓库提交），不依赖 CDN，内网 / 弱网可演示。
 
 ### 目录结构（服务侧）
 
 ```
-planting/
+planting-agent/
 ├── app/
 │   ├── main.py               # FastAPI 入口，lifespan 加载图谱 / RAG 索引 / 初始化管理员
 │   ├── api/
@@ -209,7 +220,10 @@ planting/
 │   ├── harness/              # 合规规则与加权评分
 │   ├── services/             # 提示词编排、关卡生成、RAG 问答服务
 │   ├── auth/                 # 密码哈希、JWT 令牌、用户台账、鉴权依赖
-│   └── static/index.html     # 前端单页（Wiki 浏览 / 问答 / 后台管理）
+│   └── static/
+│       ├── login.html        # 独立登录 / 注册页
+│       ├── index.html        # 工作台外壳（侧边导航 + 十个页面）
+│       └── assets/           # theme.css 设计系统、app.js 工作台逻辑、login.js、echarts.min.js
 ├── config.yaml               # 唯一配置源（模型地址、路径、规则词表、权限、RAG）
 ├── Dockerfile                # 容器化部署文件
 ├── .env.example              # 环境变量样例（密钥不入库）
@@ -230,13 +244,26 @@ python run.py
 - 健康检查：<http://127.0.0.1:8000/health>
 - 模型名须与 `ollama list` 完全一致；本地无 Ollama 时自动降级模板引擎，服务不中断。
 
+### 依赖清单
+
+| 类别 | 依赖 | 说明 |
+| --- | --- | --- |
+| 运行环境 | Python 3.11+（实测 3.13.16） | 标准库之外无系统级依赖 |
+| Python 包 | 见 [`requirements.txt`](requirements.txt)：`fastapi`、`uvicorn`、`pyyaml`、`networkx`、`httpx`、`python-multipart` | `pip install -r requirements.txt` 一次安装 |
+| 模型通道 | 本地 [Ollama](https://ollama.com/) + `qwen3:0.6b` | **本项目只用 Ollama，不接任何云端模型 API**；未安装时自动走证据模板 |
+| 前端 | 无构建链 | `echarts.min.js` 已随仓库打包，离线可用 |
+| 存储 | 本地 JSON 文件 | `kg_store/irrigation_kg.json`（图谱派生数据）、`data/`（用户台账与审计），均在 `.gitignore` |
+
 ### 账号与权限矩阵
 
 | 角色 | 能力 |
 | --- | --- |
-| 访客 guest | 浏览 Wiki（角色 / 事实 / 机会 / 指标）、检索预览、查看接口文档；不可问答与生成 |
+| 访客 guest | 总览、Wiki 浏览、知识图谱、检索预览、Harness 测试台（只读）；不可问答与生成 |
 | 注册用户 user | 访客全部能力 + 发起 RAG 问答、生成关卡答卷 |
-| 管理员 admin | 用户全部能力 + 新增事实、用户管理、角色调整、查看审计日志 |
+| 管理员 admin | 用户全部能力 + 用户管理、事实与图谱维护、审计日志 |
+
+进入方式：`/login` 登录或注册，或点击页面上的「以访客身份浏览」（等价于 `/?guest=1`）。
+菜单按角色渲染，访客看不到「智能问答 / 关卡答卷 / 系统管理」三组入口，避免用越权报错当演示。
 
 - 首次启动自动初始化管理员：账号取环境变量 `ADMIN_USERNAME`（缺省 `admin`），密码取 `ADMIN_PASSWORD`；
   未配置时使用演示密码 `admin123`，**上线前必须通过环境变量替换**。
@@ -248,6 +275,8 @@ python run.py
 | --- | --- | --- | --- |
 | GET | `/health` | 公开 | 服务状态、图谱规模、模型通道 |
 | GET | `/api/kg/roles` `/api/kg/facts/{id}` `/api/kg/opportunities` `/api/kg/metrics` | 公开 | Wiki 知识查询 |
+| GET | `/api/kg/graph` `/api/kg/nodes/{type}` `/api/kg/related/{id}` | 公开 | 知识图谱全量节点 / 边、按类型取节点、节点关联下钻 |
+| GET | `/api/system/info` | 公开 | 图谱规模、RAG 索引规模、模型通道、用户数 |
 | GET | `/api/kg/search` `/api/rag/search` | 公开 | 事实 / 文档块检索 |
 | POST | `/api/auth/register` `/api/auth/login` | 公开 | 注册 / 登录，返回令牌 |
 | GET | `/api/auth/me` | 登录 | 当前用户信息 |
@@ -276,7 +305,7 @@ python run.py
 | 项 | 当前状态 |
 | --- | --- |
 | 线上地址 | https://planting-agent-production.up.railway.app/ |
-| 部署平台 | Railway（服务根目录 `planting/`，push 自动部署） |
+| 部署平台 | Railway（服务根目录 = 仓库根，push 自动部署） |
 | 部署日期 | 2026-11-19 |
 | 健康检查 | `/health` 返回 200，图谱 78 节点 |
 | 备选方案 | Render（`render.yaml` 已入库但未启用，作为迁移备份） |
@@ -300,8 +329,8 @@ docker run -p 8000:8000 --env-file .env planting-agent
 **Render 备选方案（未启用，本仓库已内置 `render.yaml` 蓝图作为迁移备份）**：
 
 1. 用 GitHub 账号登录 <https://render.com>，进入 Dashboard → New → **Blueprint**；
-2. 授权 Render 访问 `DianaCheng817/DianaCheng`，选择包含 `planting/render.yaml` 的仓库；
-3. Render 读取蓝图后自动创建名为 `planting-agent` 的免费 Web 服务（rootDir 为 `planting`）；
+2. 授权 Render 访问 `DianaCheng817/planting-agent`，选择本仓库；
+3. Render 读取蓝图后自动创建名为 `planting-agent` 的免费 Web 服务（构建根目录即仓库根）；
 4. 在服务的 Environment 页补齐 `ADMIN_USERNAME`、`ADMIN_PASSWORD`（蓝图已自动注入随机 `JWT_SECRET`），按需配置远程模型；
 5. 若启用备选方案，Render 会分配形如 `https://planting-agent-xxxx.onrender.com` 的公网地址；当前线上地址以 Railway 为准；
 6. 打开该地址验证：首页 `/`、`/docs`、`/health`、Wiki 浏览、注册登录与问答链路。
@@ -309,8 +338,8 @@ docker run -p 8000:8000 --env-file .env planting-agent
 **Railway 部署步骤（当前使用）**：
 
 1. 用 GitHub / Google / 邮箱登录 <https://railway.com>；
-2. New Project → **Deploy from GitHub repo** → 授权并选择 `DianaCheng817/DianaCheng`；
-3. Railway 识别根目录后，把服务的 Root Directory 设为 `planting`，它会用 `Dockerfile` 自动构建；
+2. New Project → **Deploy from GitHub repo** → 授权并选择 `DianaCheng817/planting-agent`；
+3. 仓库根目录即服务根目录（Root Directory 留空），Railway 会用 `Dockerfile` 自动构建；
 4. 在服务的 Variables 页添加 `ADMIN_USERNAME`、`ADMIN_PASSWORD`、`JWT_SECRET`（随机长串）；
 5. Settings → Networking → Generate Domain，生成形如 `https://xxx.railway.app` 的公网地址；
 6. 打开该地址验证首页、`/docs`、`/health`、Wiki 与问答链路。
@@ -326,8 +355,8 @@ docker run -p 8000:8000 --env-file .env planting-agent
 | 公网首页 | **https://planting-agent-production.up.railway.app/** |
 | 接口文档 | https://planting-agent-production.up.railway.app/docs |
 | 健康检查 | https://planting-agent-production.up.railway.app/health |
-| 托管平台 | Railway（账号 evanlu122817@qq.com / DianaCheng817，项目 `planting-agent`，production 环境） |
-| 部署方式 | 连接 GitHub 仓库 `DianaCheng817/DianaCheng` 的 `main` 分支，Root Directory = `planting`，NIXPACKS 构建，自动部署（push 即更新） |
+| 托管平台 | Railway（账号 DianaCheng817，项目 `planting-agent`，production 环境） |
+| 部署方式 | 连接 GitHub 仓库 `DianaCheng817/planting-agent` 的 `main` 分支，Root Directory = 仓库根，NIXPACKS 构建，自动部署（push 即更新） |
 | 实测结果 | 首页 / `/health` / `/docs` / `/openapi.json` 均 HTTP 200；注册→登录→问答（Harness 100 分、证据 f02/f40）→Wiki 溯源 f12→越权拦截，全链路公网实测通过 |
 | 首页截图 | `screenshots/mvp-railway-permanent.png` |
 
@@ -382,7 +411,9 @@ python tests\run_all.py -p "test_03*"   # 只跑 HTTP 端到端
 ## 已知局限
 
 1. **未接真实业务数据**：36 条事实与全部基线数值来自合成训练案例，量化结论均标「待样本验证」，不得当作客户承诺；
-2. **模型能力弱**：本地 Ollama 使用 `qwen3:0.6b` 小模型，复杂推理易漂移，因此输出必须过 Harness；线上无模型时走证据模板，回答偏保守；
+2. **模型能力弱**：本地 Ollama 使用 `qwen3:0.6b` 小模型，复杂推理易漂移，因此输出必须过 Harness；
+   **本项目只用本地 Ollama、不接任何云端 API**，线上 Railway 容器内没有模型，问答自动走证据模板，
+   表现为「只复述知识库证据 + 无依据即拒答」。真实模型调用的实测留痕见 `logs/agent-trace.jsonl`（本地环境产生）；
 3. **RAG 为轻量实现**：词元打分检索，未接向量库，长文档召回精度有限，`top_k` 固定 5；
 4. **部署依赖免费额度**：Render / Railway 免费实例会休眠，首次访问需等待 30–60 秒冷启动；
 5. **测试覆盖不均**：后端接口与领域逻辑有自动化用例，前端交互仅做可访问性检查，无 UI 自动化；

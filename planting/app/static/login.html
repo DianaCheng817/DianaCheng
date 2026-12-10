@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 禾丰种植 农事调研智能体</title>
+<link rel="stylesheet" href="/static/assets/theme.css">
+</head>
+<body>
+<div class="auth-layout">
+
+  <!-- 左侧品牌区 -->
+  <aside class="auth-brand">
+    <div class="brand-logo">
+      <div class="brand-mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8ecd4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21c0-6 0-9 0-13"></path>
+          <path d="M12 12c-3.5 0-6-2.4-6-5.6 3.4 0 6 2.3 6 5.6z"></path>
+          <path d="M12 9c3.2 0 5.6-2 5.6-4.8C14.3 4.2 12 6.2 12 9z"></path>
+          <path d="M6 21h12"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">禾丰种植 · 农事调研智能体</div>
+        <div class="brand-sub">证据知识图谱 · RAG 检索 · Harness 合规拦截</div>
+      </div>
+    </div>
+
+    <div class="auth-hero">
+      <div class="kicker">Planting Agent Workspace</div>
+      <h1>让每一次灌溉建议<br>都有证据可查</h1>
+      <p>面向禾丰种植合作社的种植灌溉与农事记录调研工作台：36 条访谈事实、6 名角色、4 个业务机会构成可检索的知识库，回答只基于已归档证据，越界内容一律拦截。</p>
+
+      <div class="auth-features">
+        <div class="auth-feature"><span class="dot">01</span><div>知识图谱驱动：角色、事实、机会、指标、规则互为关联，可逐层下钻。</div></div>
+        <div class="auth-feature"><span class="dot">02</span><div>检索增强问答：先召回证据再生成，没有依据直接说明「暂无依据」。</div></div>
+        <div class="auth-feature"><span class="dot">03</span><div>分层权限：管理员、注册用户、访客各见其功能，操作留审计痕迹。</div></div>
+      </div>
+    </div>
+
+    <div class="auth-foot">《开源创新思维》综合项目 · 卓越班 · MVP v1.1</div>
+  </aside>
+
+  <!-- 右侧表单区 -->
+  <main class="auth-panel">
+    <div class="auth-card">
+      <h2 id="cardTitle">登录工作台</h2>
+      <p class="lead" id="cardLead">使用分配给你的账号登录，或注册新账号后进入。</p>
+
+      <div class="auth-tabs">
+        <button id="tabLogin" class="on" type="button">登录</button>
+        <button id="tabRegister" type="button">注册</button>
+      </div>
+
+      <div class="form-error" id="formError"></div>
+
+      <!-- 登录 -->
+      <form id="loginForm" autocomplete="on">
+        <label class="field">
+          <span>用户名</span>
+          <input id="loginUser" name="username" placeholder="请输入用户名" autocomplete="username" required>
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input id="loginPass" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" required>
+        </label>
+        <button class="btn" type="submit" id="loginBtn">进入工作台</button>
+      </form>
+
+      <!-- 注册 -->
+      <form id="registerForm" style="display:none" autocomplete="on">
+        <label class="field">
+          <span>用户名</span>
+          <input id="regUser" placeholder="字母开头，字母/数字/下划线，3–20 位" autocomplete="username" required>
+        </label>
+        <label class="field">
+          <span>显示名（可选）</span>
+          <input id="regName" placeholder="例如：小成">
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input id="regPass" type="password" placeholder="至少 6 位" autocomplete="new-password" required>
+        </label>
+        <label class="field">
+          <span>确认密码</span>
+          <input id="regPass2" type="password" placeholder="再次输入密码" autocomplete="new-password" required>
+        </label>
+        <button class="btn" type="submit" id="regBtn">创建账号并登录</button>
+      </form>
+
+      <div class="auth-extra">
+        <a href="/?guest=1" id="guestLink">先以访客身份浏览知识库 →</a>
+        <details style="margin-top:12px">
+          <summary>演示账号</summary>
+          <ul class="demo-list">
+            <li><span>管理员</span><code>admin / admin123</code></li>
+            <li><span>注册用户</span><code>注册后自动为 user 角色</code></li>
+            <li><span>访客</span><code>无需账号，只读浏览</code></li>
+          </ul>
+          <p class="small" style="margin:8px 0 0">若线上管理员密码已被环境变量替换，请使用任课教师/部署者提供的密码。</p>
+        </details>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/static/assets/login.js"></script>
+</body>
+</html>

@@ -73,6 +73,8 @@ class KnowledgeGraph:
                 name=role["name"],                 # 姓名
                 post=role["post"],                 # 岗位
                 focus=role["focus"],               # 关注点
+                input=role["input"],               # 输入信息
+                output=role["output"],             # 输出产物
                 authority=role["authority"],       # 权限
                 veto=role["veto"],                 # 否决权
             )

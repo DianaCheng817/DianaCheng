@@ -3,276 +3,362 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>种植灌溉与农事记录 · 调研智能体</title>
-<style>
-  :root {
-    --border: #e3e6ea; --bg: #f6f7f9; --card: #fff; --text: #1f2329;
-    --muted: #6b7280; --primary: #2563eb; --primary-dark: #1d4fc0;
-    --ok: #16a34a; --warn: #d97706; --danger: #dc2626;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); }
-  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-  header h1 { font-size: 18px; margin: 0; }
-  header .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
-  .auth-box { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  input, select, textarea { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 14px; background: #fff; }
-  button { border: none; border-radius: 6px; padding: 8px 14px; font-size: 14px; cursor: pointer; background: var(--primary); color: #fff; }
-  button.secondary { background: #eef1f5; color: var(--text); }
-  button:hover { background: var(--primary-dark); }
-  button.secondary:hover { background: #e2e6ec; }
-  nav { display: flex; gap: 4px; padding: 0 24px; background: var(--card); border-bottom: 1px solid var(--border); }
-  nav button { background: transparent; color: var(--muted); border-radius: 0; padding: 12px 16px; }
-  nav button.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
-  main { max-width: 1080px; margin: 24px auto; padding: 0 24px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-  .item { border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
-  .item h4 { margin: 0 0 6px; font-size: 14px; }
-  .item p { margin: 4px 0; font-size: 13px; color: var(--muted); }
-  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #eef4ff; color: var(--primary); margin-right: 6px; }
-  .tag.role { background: #f0fdf4; color: var(--ok); }
-  .muted { color: var(--muted); font-size: 13px; }
-  .answer { white-space: pre-wrap; line-height: 1.7; }
-  .source-list { margin-top: 12px; }
-  .score { font-weight: 600; }
-  .score.pass { color: var(--ok); }
-  .score.fail { color: var(--danger); }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
-  .hidden { display: none; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  textarea { width: 100%; min-height: 80px; resize: vertical; }
-  .alert { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin: 8px 0; }
-  .alert.err { background: #fef2f2; color: var(--danger); }
-  .alert.info { background: #eff6ff; color: var(--primary); }
-</style>
+<title>工作台 · 禾丰种植 农事调研智能体</title>
+<link rel="stylesheet" href="/static/assets/theme.css">
 </head>
 <body>
-<header>
-  <div>
-    <h1>种植灌溉与农事记录 · 调研智能体 MVP</h1>
-    <div class="sub">证据知识图谱 · RAG 检索 · Harness 合规拦截 · 分层权限</div>
+<div class="shell">
+
+  <!-- ============ 侧边栏 ============ -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bfe8cd" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21V9"></path>
+          <path d="M12 12c-3.5 0-6-2.4-6-5.6 3.4 0 6 2.3 6 5.6z"></path>
+          <path d="M12 9c3.2 0 5.6-2 5.6-4.8C14.3 4.2 12 6.2 12 9z"></path>
+          <path d="M6 21h12"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="t">禾丰种植</div>
+        <div class="s">农事调研智能体</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav" id="sbNav">
+      <div class="sb-group">
+        <div class="sb-label">工作台</div>
+        <div class="sb-item" data-page="overview" data-roles="guest,user,admin">
+          <span class="ico">◧</span><span class="txt">总览</span>
+        </div>
+        <div class="sb-item" data-page="chat" data-roles="user,admin">
+          <span class="ico">◈</span><span class="txt">智能问答</span>
+        </div>
+        <div class="sb-item" data-page="tasks" data-roles="user,admin">
+          <span class="ico">▤</span><span class="txt">关卡答卷</span>
+        </div>
+      </div>
+
+      <div class="sb-group">
+        <div class="sb-label">知识库</div>
+        <div class="sb-item" data-page="wiki" data-roles="guest,user,admin">
+          <span class="ico">▦</span><span class="txt">Wiki 浏览</span>
+        </div>
+        <div class="sb-item" data-page="graph" data-roles="guest,user,admin">
+          <span class="ico">◉</span><span class="txt">知识图谱</span>
+        </div>
+        <div class="sb-item" data-page="search" data-roles="guest,user,admin">
+          <span class="ico">⌕</span><span class="txt">检索预览</span>
+        </div>
+      </div>
+
+      <div class="sb-group">
+        <div class="sb-label">质量与合规</div>
+        <div class="sb-item" data-page="harness" data-roles="guest,user,admin">
+          <span class="ico">✓</span><span class="txt">Harness 测试台</span>
+        </div>
+      </div>
+
+      <div class="sb-group" id="adminGroup">
+        <div class="sb-label">系统管理</div>
+        <div class="sb-item" data-page="users" data-roles="admin">
+          <span class="ico">☗</span><span class="txt">用户管理</span>
+        </div>
+        <div class="sb-item" data-page="facts" data-roles="admin">
+          <span class="ico">✚</span><span class="txt">事实与图谱维护</span>
+        </div>
+        <div class="sb-item" data-page="audit" data-roles="admin">
+          <span class="ico">☰</span><span class="txt">审计日志</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sb-user">
+      <div class="who">
+        <div class="avatar" id="uAvatar">访</div>
+        <div style="min-width:0">
+          <div class="nm" id="uName">访客</div>
+          <div class="rl" id="uRole">guest · 只读</div>
+        </div>
+      </div>
+      <div class="acts">
+        <button id="switchBtn">切换账号</button>
+        <button id="logoutBtn">退出</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ 主区域 ============ -->
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;min-width:0">
+        <div class="title" id="pageTitle">总览</div>
+        <div class="crumb" id="pageCrumb">工作台 / 总览</div>
+      </div>
+      <div class="right">
+        <span class="status-pill" id="llmPill"><span class="led"></span> 模型状态检测中</span>
+        <span class="badge solid" id="rolePill">guest</span>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ================= 总览 ================= -->
+      <section class="page" id="page-overview">
+        <div class="hero">
+          <div class="kick">Planting Agent · MVP</div>
+          <h1>种植灌溉与农事记录 · 调研智能体</h1>
+          <p>围绕禾丰种植合作社「灌溉计划与田间真实湿度」的调研场景：把 36 条访谈事实、6 名角色、4 个业务机会与 6 项指标基线做成可检索、可追溯、可核验的知识库，问答只依据已归档证据。</p>
+          <div class="chips">
+            <span>证据知识图谱</span><span>RAG 检索</span><span>Harness 合规拦截</span><span>三层权限</span>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="statGrid"></div>
+
+        <div class="section-title">
+          <h3>业务机会 O1–O4</h3>
+          <span>真正要改善的业务结果，而非客户提出的功能诉求</span>
+        </div>
+        <div class="grid-2" id="oppGrid"></div>
+
+        <div class="section-title">
+          <h3>指标基线</h3>
+          <span>未采样数值一律标注为待验证，不作为基线</span>
+        </div>
+        <div class="card" style="overflow:auto">
+          <table class="table" id="metricTable">
+            <thead><tr><th>编号</th><th>指标</th><th>现状</th><th>责任人</th><th>状态</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="section-title">
+          <h3>硬边界（全项目通用）</h3>
+          <span>任何回答都不得越过这六条</span>
+        </div>
+        <div class="rule-list" id="ruleList"></div>
+      </section>
+
+      <!-- ================= 智能问答 ================= -->
+      <section class="page" id="page-chat">
+        <div class="page-head">
+          <h2>智能问答</h2>
+          <p>先检索证据，再生成回答，最后过 Harness 合规校验；知识库里没有依据时会明确拒答，不做推测。</p>
+        </div>
+        <div id="chatLocked" class="locked" style="display:none">
+          <strong>当前为访客身份，只可浏览知识库</strong>
+          发起问答需要登录。请使用右上角「切换账号」登录为注册用户或管理员。
+        </div>
+        <div id="chatMain">
+          <div class="card">
+            <div class="card-body">
+              <div class="suggest" id="chatSuggest"></div>
+              <div class="chat-box" id="chatBox">
+                <div class="msg">
+                  <div class="av">AI</div>
+                  <div class="bubble">
+                    <div class="who">调研助手</div>
+                    <div class="text">你好，我基于禾丰种植的调研知识库回答问题。可以问我：异常读数为什么必须人工复核、现场交接要包含哪些要素、观测汇总工时现状是多少。知识库以外的问题我会直接说明「暂无依据」。</div>
+                  </div>
+                </div>
+              </div>
+              <div class="composer">
+                <textarea id="chatInput" placeholder="输入你的问题，Enter 发送 / Shift+Enter 换行"></textarea>
+                <button class="btn" id="chatSend">发送</button>
+              </div>
+              <div class="row small muted" style="margin-top:8px">
+                <span>回答仅依据已归档访谈证据，并经 Harness 校验；量化数值均标注待验证。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 关卡答卷 ================= -->
+      <section class="page" id="page-tasks">
+        <div class="page-head">
+          <h2>关卡答卷生成</h2>
+          <p>按 FDE 训练中心的六道关卡生成结构化答卷，输出自动过 Harness 校验。</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>生成设置</h3></div>
+            <div class="card-body">
+              <label class="field">
+                <span>选择关卡</span>
+                <select id="taskSelect"></select>
+              </label>
+              <label class="field">
+                <span>追加要求（可选）</span>
+                <textarea id="taskExtra" placeholder="例如：控制在 800 字以内，重点写异常核验闭环"></textarea>
+              </label>
+              <div class="checkline" style="margin-bottom:14px">
+                <input type="checkbox" id="taskForce">
+                <label for="taskForce">强制走证据模板（不调用模型，用于对照测试）</label>
+              </div>
+              <button class="btn" id="taskGenBtn">生成答卷</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>生成结果</h3><span class="small muted" id="taskMeta"></span></div>
+            <div class="card-body">
+              <div id="taskResult" class="empty"><strong>尚未生成</strong>选择关卡后点击生成答卷</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Wiki ================= -->
+      <section class="page" id="page-wiki">
+        <div class="page-head">
+          <h2>知识库 Wiki</h2>
+          <p>调研阶段的全部结构化资产：角色、事实、业务机会、指标、规则、决策链、待补事项与现状流程。</p>
+        </div>
+        <div class="kb-layout">
+          <div class="kb-nav" id="kbNav"></div>
+          <div class="card">
+            <div class="card-head">
+              <h3 id="kbTitle">访谈角色</h3>
+              <div class="row" style="flex:1;justify-content:flex-end">
+                <input id="kbSearch" placeholder="在当前分类中检索…" style="max-width:240px">
+              </div>
+            </div>
+            <div class="card-body" id="kbBody"><div class="empty">加载中…</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 知识图谱 ================= -->
+      <section class="page" id="page-graph">
+        <div class="page-head">
+          <h2>知识图谱</h2>
+          <p>角色 → 事实 → 机会 / 指标 / 规则 的关联网络。可拖拽节点、滚轮缩放，点击节点查看属性与关联。</p>
+        </div>
+        <div class="graph-toolbar" id="graphToolbar"></div>
+        <div class="graph-wrap">
+          <div id="graphCanvas"></div>
+          <div class="graph-detail" id="graphDetail">
+            <button class="close" id="graphDetailClose">✕</button>
+            <div id="graphDetailBody"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 检索预览 ================= -->
+      <section class="page" id="page-search">
+        <div class="page-head">
+          <h2>检索预览</h2>
+          <p>查看 RAG 召回过程：输入关键词，返回最相关的访谈事实与调研文档片段及匹配得分。</p>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="row">
+              <input id="searchInput" class="grow" placeholder="例如：异常、交接、传感器、湿度">
+              <button class="btn" id="searchBtn">检索</button>
+              <button class="btn btn-ghost" id="searchClear">清空</button>
+            </div>
+            <p class="small muted" style="margin:10px 0 0">访客可浏览全部公开知识；检索结果仅用于预览召回质量，不构成结论。</p>
+          </div>
+        </div>
+        <div class="card" id="searchResultCard" style="display:none;margin-top:14px">
+          <div class="card-head"><h3>召回结果</h3><span class="small muted" id="searchMeta"></span></div>
+          <div class="card-body" id="searchResults"></div>
+        </div>
+      </section>
+
+      <!-- ================= Harness ================= -->
+      <section class="page" id="page-harness">
+        <div class="page-head">
+          <h2>Harness 合规测试台</h2>
+          <p>粘贴任意文本，按 H2–H8 八条规则打分：证据编号、角色错配、虚构实体、方案越界、自创数值、边界声明、数值标注。</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>待校验文本</h3></div>
+            <div class="card-body">
+              <textarea id="harnessText" placeholder="粘贴一段回答，例如：建议自动开启泵阀，把湿度维持在 25-40 分钟一次……"></textarea>
+              <div class="row" style="margin-top:12px">
+                <button class="btn" id="harnessBtn">开始校验</button>
+                <button class="btn btn-ghost" id="harnessSample">填入示例</button>
+                <button class="btn btn-ghost" id="harnessClear">清空</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>校验结果</h3></div>
+            <div class="card-body">
+              <div id="harnessResult" class="empty"><strong>尚未校验</strong>填入文本后点击开始校验</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 用户管理 ================= -->
+      <section class="page" id="page-users">
+        <div class="page-head">
+          <h2>用户管理</h2>
+          <p>查看全部账号并调整角色（admin / user）。不可调整自己的角色。</p>
+        </div>
+        <div class="card" style="overflow:auto">
+          <table class="table" id="userTable">
+            <thead><tr><th>用户名</th><th>显示名</th><th>角色</th><th>创建时间</th><th style="width:200px">操作</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 事实维护 ================= -->
+      <section class="page" id="page-facts">
+        <div class="page-head">
+          <h2>事实与图谱维护</h2>
+          <p>仅管理员可写入。新增事实必须勾选人工确认，编号格式 f + 数字且不得与已有编号重复。</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>新增访谈事实</h3></div>
+            <div class="card-body">
+              <div class="form-grid">
+                <label class="field"><span>证据编号</span><input id="factId" placeholder="如 f56"></label>
+                <label class="field"><span>口述角色</span><select id="factRole"></select></label>
+                <label class="field"><span>事实类型</span><input id="factCat" placeholder="如 现状 / 异常 / 边界"></label>
+              </div>
+              <label class="field"><span>事实正文</span><textarea id="factText" placeholder="按访谈原话风格记录，不加入未经确认的推断"></textarea></label>
+              <div class="checkline" style="margin-bottom:14px">
+                <input type="checkbox" id="factConfirmed">
+                <label for="factConfirmed">我已人工核对原始访谈记录，确认这条事实真实（confirmed=true）</label>
+              </div>
+              <button class="btn" id="factAddBtn">写入知识图谱</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>最近写入</h3><span class="small muted">按编号倒序</span></div>
+            <div class="card-body" id="recentFacts"><div class="empty">加载中…</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 审计 ================= -->
+      <section class="page" id="page-audit">
+        <div class="page-head">
+          <h2>审计日志</h2>
+          <p>记录登录、注册、角色调整、事实写入等关键动作，保留最近 500 条。</p>
+        </div>
+        <div class="card" style="overflow:auto">
+          <table class="table" id="auditTable">
+            <thead><tr><th style="width:170px">时间</th><th style="width:130px">操作人</th><th style="width:130px">动作</th><th>说明</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
   </div>
-  <div class="auth-box" id="authBox"></div>
-</header>
+</div>
 
-<nav>
-  <button data-tab="wiki" class="active">Wiki 知识库</button>
-  <button data-tab="chat">智能问答</button>
-  <button data-tab="admin" id="adminTab" class="hidden">后台管理</button>
-</nav>
-
-<main>
-  <!-- Wiki 页 -->
-  <section id="tab-wiki">
-    <div class="card">
-      <div class="row">
-        <input id="wikiSearch" placeholder="检索事实 / 文档关键词，如：交接、传感器、异常" style="flex:1">
-        <button onclick="loadWikiSearch()">检索</button>
-        <button class="secondary" onclick="loadWiki()">重置</button>
-      </div>
-      <div class="muted" style="margin-top:8px">访客可浏览全部公开知识；问答与生成任务需登录。</div>
-    </div>
-    <div class="card">
-      <h3>访谈角色</h3>
-      <div class="grid" id="roleList"></div>
-    </div>
-    <div class="card">
-      <h3>业务机会 O1–O4</h3>
-      <div class="grid" id="oppList"></div>
-    </div>
-    <div class="card">
-      <h3>指标基线</h3>
-      <div class="grid" id="metricList"></div>
-    </div>
-    <div class="card" id="searchCard" style="display:none">
-      <h3>检索结果</h3>
-      <div class="grid" id="searchList"></div>
-    </div>
-  </section>
-
-  <!-- 问答页 -->
-  <section id="tab-chat" class="hidden">
-    <div class="card">
-      <div id="chatNotice" class="alert info">登录后可发起问答；回答仅依据已归档访谈证据，并经 Harness 合规校验。</div>
-      <textarea id="question" placeholder="例如：异常读数为什么必须人工核验？交接要包含哪些要素？"></textarea>
-      <div class="row" style="margin-top:10px">
-        <button onclick="ask()">提问</button>
-        <button class="secondary" onclick="document.getElementById('question').value=''">清空</button>
-      </div>
-    </div>
-    <div class="card" id="answerCard" style="display:none">
-      <div class="row" style="justify-content:space-between">
-        <strong>回答</strong>
-        <span id="harnessScore" class="score"></span>
-      </div>
-      <div class="answer" id="answerText" style="margin-top:10px"></div>
-      <div class="source-list">
-        <div class="muted">来源证据</div>
-        <div id="sourceList"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 后台页 -->
-  <section id="tab-admin" class="hidden">
-    <div class="card">
-      <h3>用户管理</h3>
-      <table>
-        <thead><tr><th>用户名</th><th>显示名</th><th>角色</th><th>操作</th></tr></thead>
-        <tbody id="userTable"></tbody>
-      </table>
-    </div>
-    <div class="card">
-      <h3>审计日志</h3>
-      <table>
-        <thead><tr><th>时间</th><th>用户</th><th>动作</th><th>说明</th></tr></thead>
-        <tbody id="auditTable"></tbody>
-      </table>
-    </div>
-  </section>
-</main>
-
-<script>
-const state = { token: localStorage.getItem('token') || '', user: JSON.parse(localStorage.getItem('user') || 'null') };
-
-async function api(path, options = {}) {
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-  if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
-  const resp = await fetch(path, { ...options, headers });
-  const body = await resp.json();
-  if (!body.ok) throw new Error(body.error?.msg || '请求失败');
-  return body.data;
-}
-
-function renderAuth() {
-  const box = document.getElementById('authBox');
-  const adminTab = document.getElementById('adminTab');
-  if (state.user) {
-    adminTab.classList.toggle('hidden', state.user.role !== 'admin');
-    box.innerHTML = `<span class="muted">${state.user.display_name}（${state.user.role}）</span>
-      <button class="secondary" onclick="logout()">退出</button>`;
-  } else {
-    adminTab.classList.add('hidden');
-    box.innerHTML = `
-      <input id="loginUser" placeholder="用户名" style="width:110px">
-      <input id="loginPass" type="password" placeholder="密码" style="width:110px">
-      <button onclick="login()">登录</button>
-      <button class="secondary" onclick="showRegister()">注册</button>`;
-  }
-}
-
-function login() {
-  const username = document.getElementById('loginUser').value.trim();
-  const password = document.getElementById('loginPass').value;
-  api('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) })
-    .then(data => {
-      state.token = data.token; state.user = data.user;
-      localStorage.setItem('token', state.token); localStorage.setItem('user', JSON.stringify(state.user));
-      renderAuth(); switchTab('wiki');
-    })
-    .catch(e => alert(e.message));
-}
-
-function showRegister() {
-  const username = prompt('设置用户名（字母开头，3–20 位）'); if (!username) return;
-  const password = prompt('设置密码（至少 6 位）'); if (!password) return;
-  const displayName = prompt('显示名（可选）') || '';
-  api('/api/auth/register', { method: 'POST', body: JSON.stringify({ username, password, display_name: displayName }) })
-    .then(() => alert('注册成功，请登录'))
-    .catch(e => alert(e.message));
-}
-
-function logout() {
-  state.token = ''; state.user = null;
-  localStorage.removeItem('token'); localStorage.removeItem('user');
-  renderAuth();
-}
-
-document.querySelectorAll('nav button').forEach(btn => {
-  btn.onclick = () => switchTab(btn.dataset.tab);
-});
-
-function switchTab(tab) {
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  ['wiki', 'chat', 'admin'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
-  if (tab === 'wiki') loadWiki();
-  if (tab === 'admin') loadAdmin();
-}
-
-async function loadWiki() {
-  const [roles, opps, metrics] = await Promise.all([
-    api('/api/kg/roles'), api('/api/kg/opportunities'), api('/api/kg/metrics'),
-  ]);
-  document.getElementById('roleList').innerHTML = roles.map(r => `
-    <div class="item">
-      <h4><span class="tag role">${r.post}</span>${r.name}</h4>
-      <p>关注点：${r.focus}</p><p>权限：${r.authority}</p><p>否决权：${r.veto}</p>
-    </div>`).join('');
-  document.getElementById('oppList').innerHTML = opps.map(o => `
-    <div class="item">
-      <h4>${o.opportunity_id} ${o.name}</h4>
-      <p>触发：${o.trigger}</p><p>结果：${o.result}</p>
-      <p>依据：${(o.refs || []).join('、')}</p>
-    </div>`).join('');
-  document.getElementById('metricList').innerHTML = metrics.map(m => `
-    <div class="item">
-      <h4>${m.metric_id} ${m.name}</h4>
-      <p>现状：${m.current}</p><p>责任人：${m.owner}</p><p>状态：${m.status}</p>
-    </div>`).join('');
-}
-
-async function loadWikiSearch() {
-  const q = document.getElementById('wikiSearch').value.trim();
-  if (!q) return;
-  const data = await api('/api/rag/search?q=' + encodeURIComponent(q));
-  document.getElementById('searchCard').style.display = '';
-  document.getElementById('searchList').innerHTML = data.chunks.map(c => `
-    <div class="item">
-      <h4>${c.evidence_id ? c.evidence_id + ' · ' + c.role : c.source}</h4>
-      <p>${c.text}</p>
-    </div>`).join('') || '<div class="muted">未检索到相关内容</div>';
-}
-
-async function ask() {
-  if (!state.user) { alert('请先登录后再提问'); return; }
-  const question = document.getElementById('question').value.trim();
-  if (!question) return;
-  try {
-    const data = await api('/api/chat', { method: 'POST', body: JSON.stringify({ question }) });
-    document.getElementById('answerCard').style.display = '';
-    document.getElementById('answerText').textContent = data.answer;
-    const score = document.getElementById('harnessScore');
-    score.textContent = `Harness ${data.harness.score} 分 · ${data.harness.passed ? '通过' : '未通过'} · 来源 ${data.source}`;
-    score.className = 'score ' + (data.harness.passed ? 'pass' : 'fail');
-    document.getElementById('sourceList').innerHTML = data.sources.map(s => `
-      <div class="item" style="margin-top:8px">
-        <h4>${s.evidence_id ? s.evidence_id + ' · ' + s.role : '文档 · ' + s.source}</h4>
-        <p>${s.text}</p>
-      </div>`).join('');
-  } catch (e) { alert(e.message); }
-}
-
-async function loadAdmin() {
-  const [users, audit] = await Promise.all([api('/api/admin/users'), api('/api/admin/audit')]);
-  document.getElementById('userTable').innerHTML = users.users.map(u => `
-    <tr>
-      <td>${u.username}</td><td>${u.display_name}</td><td>${u.role}</td>
-      <td><button class="secondary" onclick="toggleRole('${u.username}', '${u.role}')">切换为${u.role === 'admin' ? 'user' : 'admin'}</button></td>
-    </tr>`).join('');
-  document.getElementById('auditTable').innerHTML = audit.records.map(r => `
-    <tr><td>${new Date(r.time * 1000).toLocaleString()}</td><td>${r.username}</td><td>${r.action}</td><td>${r.detail}</td></tr>`).join('');
-}
-
-async function toggleRole(username, role) {
-  const next = role === 'admin' ? 'user' : 'admin';
-  try { await api(`/api/admin/users/${username}/role`, { method: 'POST', body: JSON.stringify({ role: next }) }); loadAdmin(); }
-  catch (e) { alert(e.message); }
-}
-
-renderAuth();
-loadWiki().catch(e => document.getElementById('roleList').innerHTML = '<div class="alert err">' + e.message + '</div>');
-</script>
+<div id="toastWrap"></div>
+<script src="/static/assets/echarts.min.js"></script>
+<script src="/static/assets/app.js"></script>
 </body>
 </html>

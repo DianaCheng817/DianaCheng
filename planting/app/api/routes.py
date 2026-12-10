@@ -184,6 +184,141 @@ async def kg_add_fact(payload: NewFactRequest, _: dict = Depends(require_role(AD
 
 
 # ------------------------------------------------------------------
+# 知识图谱可视化与通用查询
+# ------------------------------------------------------------------
+# 节点类型的展示元信息：中文名 + 前端配色，前后端共用一个口径
+_NODE_TYPE_META: dict[str, dict[str, str]] = {
+    "role": {"label": "访谈角色", "color": "#2f855a"},
+    "fact": {"label": "访谈事实", "color": "#3b82f6"},
+    "metric": {"label": "指标基线", "color": "#d97706"},
+    "opportunity": {"label": "业务机会", "color": "#7c3aed"},
+    "rule": {"label": "硬边界规则", "color": "#dc2626"},
+    "decision": {"label": "决策链", "color": "#0891b2"},
+    "gap": {"label": "待补事项", "color": "#6b7280"},
+    "flow": {"label": "现状流程", "color": "#16a34a"},
+}
+
+
+@router.get("/api/kg/graph")
+async def kg_graph() -> dict:
+    """返回整张知识图谱的节点与边，供前端可视化。
+
+    入参：无。
+    出参：统一结构，data 含 nodes / edges / types：
+        nodes: [{id, nodeType, label, subLabel, color}]
+        edges: [{source, target, relation}]
+        types: 类型元信息（中文名、颜色、数量）
+    失败行为：不抛异常；空图时返回空数组。
+    """
+    nodes: list[dict] = []
+    counter: dict[str, int] = {}
+    for node_id, attr in kg.graph.nodes(data=True):
+        node_type = attr.get("node_type", "unknown")
+        counter[node_type] = counter.get(node_type, 0) + 1
+        meta = _NODE_TYPE_META.get(node_type, {"label": node_type, "color": "#94a3b8"})
+        # 各类节点的「标题」字段不同，统一映射成 label 供前端直接显示
+        label = (
+            attr.get("name")
+            or attr.get("evidence_id")
+            or attr.get("metric_id")
+            or attr.get("opportunity_id")
+            or attr.get("rule_id")
+            or attr.get("gap_id")
+            or attr.get("step")
+            or node_id
+        )
+        sub_label = (
+            attr.get("post")
+            or attr.get("role")
+            or attr.get("title")
+            or attr.get("name")
+            or ""
+        )
+        nodes.append({
+            "id": node_id,
+            "nodeType": node_type,
+            "label": str(label),
+            "subLabel": str(sub_label),
+            "color": meta["color"],
+        })
+
+    edges = [
+        {
+            "source": source,
+            "target": target,
+            "relation": attr.get("relation", "关联"),
+        }
+        for source, target, attr in kg.graph.edges(data=True)
+    ]
+    types = [
+        {
+            "type": key,
+            "label": meta["label"],
+            "color": meta["color"],
+            "count": counter.get(key, 0),
+        }
+        for key, meta in _NODE_TYPE_META.items()
+    ]
+    return ok({
+        "nodes": nodes,
+        "edges": edges,
+        "types": types,
+        "stats": kg.stats(),
+    })
+
+
+@router.get("/api/kg/nodes/{node_type}")
+async def kg_nodes(node_type: str) -> dict:
+    """按类型取节点列表（事实、规则、决策、待补、流程等）。
+
+    入参：node_type 路径参数，取值 role/fact/metric/opportunity/rule/decision/gap/flow。
+    出参：统一结构，data 为节点列表（含 id）。
+    失败行为：类型不存在时返回空列表，不报错。
+    """
+    return ok(kg.list_by_type(node_type))
+
+
+@router.get("/api/kg/related/{node_id:path}")
+async def kg_related(node_id: str) -> dict:
+    """取某节点的直接关联节点，供图谱点击下钻。
+
+    入参：node_id 完整节点 id，如 opp:O1（路径参数，允许包含冒号）。
+    出参：统一结构，data 含节点自身属性与关联列表。
+    失败行为：节点不存在时由 NotFoundError 转为 fail 响应。
+    """
+    return ok({
+        "node": {"id": node_id, **kg.graph.nodes[node_id]},
+        "related": kg.related(node_id),
+    })
+
+
+@router.get("/api/system/info")
+async def system_info() -> dict:
+    """返回系统运行概览，供工作台首页展示。
+
+    入参：无。
+    出参：统一结构，data 含图谱规模、RAG 索引规模、模型通道、注册用户数、服务版本。
+    失败行为：模型探测失败不影响本接口可用性。
+    """
+    from app.auth.store import store as user_store   # 延迟导入，避免顶层循环依赖
+    from app.rag.retriever import retriever as rag_retriever   # 检索索引统计
+
+    users = user_store.list_users()
+    return ok({
+        "service": config.app.name,
+        "version": config.app.version,
+        "knowledgeGraph": kg.stats(),
+        "rag": rag_retriever.stats(),
+        "llm": provider.describe(),
+        "users": {
+            "total": len(users),
+            "admin": sum(1 for u in users if u["role"] == "admin"),
+            "user": sum(1 for u in users if u["role"] == "user"),
+        },
+    })
+
+
+# ------------------------------------------------------------------
 # 关卡生成
 # ------------------------------------------------------------------
 @router.get("/api/tasks")

@@ -26,6 +26,15 @@ logger = get_logger(__name__)   # 绑定本模块日志器
 # 词元提取：连续中文片段、英文单词、数字编号分别成组
 _TOKEN_PATTERN = re.compile(r"[一-龥]+|[a-zA-Z0-9]+")
 
+# 提问套话停用词：这些二元组几乎出现在任何问题里，参与打分会把「无关问题」误判成有依据。
+# 只对查询词元生效，语料侧保留原样，避免影响文档召回。
+_QUERY_STOPWORDS: set[str] = {
+    "什么", "么时", "时候", "为什", "怎么", "怎样", "如何", "哪些", "哪个", "多少",
+    "是否", "可以", "能否", "请问", "一下", "告诉", "介绍", "这个", "那个",
+    "我们", "你们", "他们", "需要", "应该", "一个", "现在", "目前", "是什", "么样",
+    "有没", "为么", "为何", "什么时", "么时",
+}
+
 
 def _tokenize(text: str) -> set[str]:
     """把文本切成可比对的词元集合。
@@ -44,6 +53,16 @@ def _tokenize(text: str) -> set[str]:
         else:                                       # 英文/数字整词入集合
             tokens.add(piece.lower())
     return tokens
+
+
+def _query_tokens(text: str) -> set[str]:
+    """提取查询词元，并剔除提问套话。
+
+    入参：text 用户问题。
+    出参：去掉停用词后的词元集合；全部是套话时返回空集合（视为无检索意义）。
+    失败行为：空文本返回空集合。
+    """
+    return {t for t in _tokenize(text) if t not in _QUERY_STOPWORDS}
 
 
 def _split_doc_paragraphs(md_text: str, chunk_chars: int) -> list[str]:
@@ -180,12 +199,14 @@ class Retriever:
         # 简化余弦：交集 / sqrt(|A|*|B|)，词元重叠越多得分越高
         return overlap / (len(query_tokens) * len(chunk_tokens)) ** 0.5
 
-    def retrieve(self, query: str, top_k: int | None = None) -> list[dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None, min_overlap: int = 0) -> list[dict[str, Any]]:
         """按查询召回最相关的语料块。
 
         入参：
-            query 用户问题；top_k 返回条数上限，缺省取配置 rag.top_k。
-        出参：块列表（去掉内部 tokens 字段），按得分降序；无命中返回空列表。
+            query 用户问题；top_k 返回条数上限，缺省取配置 rag.top_k；
+            min_overlap 最低词元重叠数，用于过滤「勉强沾边」的噪声块（0 表示不过滤）。
+        出参：块列表（去掉内部 tokens 字段），按得分降序，并附 score / overlap 两个字段；
+              无命中返回空列表。
         失败行为：查询为空返回空列表；索引未构建时先自动 build()。
         """
         if not query or not query.strip():
@@ -194,18 +215,25 @@ class Retriever:
             self.build()
 
         limit = top_k or config.rag.top_k
-        query_tokens = _tokenize(query)
-        scored: list[tuple[float, dict[str, Any]]] = []
+        query_tokens = _query_tokens(query)          # 查询侧剔除提问套话，避免「什么时候」这类词误命中
+        if not query_tokens:                         # 全是套话时没有任何检索意义
+            return []
+        scored: list[tuple[float, int, dict[str, Any]]] = []
         for chunk in self._chunks:
-            score = self._score(query_tokens, chunk["tokens"])
-            if score > 0:
-                scored.append((score, chunk))
+            overlap = len(query_tokens & chunk["tokens"])   # 交集词元数，衡量是否真的说到同一件事
+            if overlap == 0:                                # 完全无交集直接跳过
+                continue
+            if overlap < min_overlap:                       # 低于判定线视为噪声，不参与召回
+                continue
+            score = overlap / (len(query_tokens) * len(chunk["tokens"])) ** 0.5
+            scored.append((score, overlap, chunk))
 
-        scored.sort(key=lambda item: item[0], reverse=True)   # 高分在前
+        scored.sort(key=lambda item: (item[0], item[1]), reverse=True)   # 高分在前，同分时重叠多的在前
         result: list[dict[str, Any]] = []
-        for score, chunk in scored[:limit]:
+        for score, overlap, chunk in scored[:limit]:
             public = {k: v for k, v in chunk.items() if k != "tokens"}   # 不把内部词元外泄
             public["score"] = round(score, 4)
+            public["overlap"] = overlap                                  # 暴露重叠数，前端可解释召回质量
             result.append(public)
         return result
 

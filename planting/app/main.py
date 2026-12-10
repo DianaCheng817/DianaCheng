@@ -70,5 +70,11 @@ if _STATIC_DIR.exists():
 
 @app.get("/", include_in_schema=False)
 async def index() -> FileResponse:
-    """返回前端单页入口。"""
+    """返回工作台入口（前端会根据登录态决定是否跳转登录页）。"""
     return FileResponse(_STATIC_DIR / "index.html")
+
+
+@app.get("/login", include_in_schema=False)
+async def login_page() -> FileResponse:
+    """返回登录/注册页（独立页面，登录入口不再放在标题栏）。"""
+    return FileResponse(_STATIC_DIR / "login.html")
