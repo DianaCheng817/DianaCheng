@@ -13,20 +13,18 @@
 | 目录 | 性质 | 文件数 | 内容说明 |
 | --- | --- | --- | --- |
 | **`planting/`** | **选题项目（主要交付）** | 92 | 种植灌溉与农事记录：`docs/01–08` 阶段文档、`app/` 可运行服务、`tests/` 三层测试、`Dockerfile` 与部署配置 |
-| `coursework/` | 往期作业归档 | 92 | 其他课程作业与个人材料，统一收口到本目录，不计入选题工作量 |
+| `coursework/` | 往期作业归档 | 63 | 其他课程作业与个人材料，统一收口到本目录，不计入选题工作量 |
 | `同学的作业/` | 他人提交 | 1 | 协作者通过 PR 提交的作业说明 |
 | `_shots/` | 截图原料 | — | 界面截图原图（正式证据已归档到 `planting/docs/evidence/`） |
 
 `coursework/` 内部结构：
 
+> 部分课程作业（Ollama 实验、百炼智能体、假期 Agent 作业、数据结构作业）已拆分到独立仓库 [`DianaCheng817/opensource-minor`](https://github.com/DianaCheng817/opensource-minor)，本目录不再保留副本。
+
 | 子目录 / 文件 | 内容说明 |
 | --- | --- |
-| `coursework/0922_ollama/` | 本地大模型 Ollama 实验：模型下载与调用记录、调用方式对比 |
-| `coursework/0929_百炼智能体/` | 阿里云百炼平台智能体作业：FlowAgent 指南、设计思想分析、Streamlit 演示 |
-| `coursework/0929_假期作业_小龙虾/` | 假期作业：可运行的 Agent 小项目（含百炼版） |
 | `coursework/周四第二次作业/` | Gelu 算子实现与数值校验 |
 | `coursework/周四第三次作业/` | 开源合规与许可证检测报告、ScanCode 扫描原始产物 |
-| `coursework/数据结构作业/` | 顺序表「我的歌单」：10 万条数据规模实测 |
 | `coursework/成御萌的简历.html` | 个人简历网页 |
 | `coursework/0915课程作业网页.html` | HTML 基础练习 |
 
