@@ -1,6 +1,6 @@
 # 种植灌溉与农事记录 · 调研智能体 MVP
 
-> 本仓库是《开源创新思维》课程卓越班综合项目的**独立选题仓库**（`planting-agent`），提交历史由课程总仓 `DianaCheng` 的 `planting/` 目录完整抽取而来，只保留与选题相关的代码、文档与证据。线上地址：<https://planting-agent-production.up.railway.app/>
+> 本仓库是《开源创新思维》课程卓越班综合项目的**独立选题仓库**（`planting-agent`），提交历史由课程总仓 `DianaCheng` 的 `planting/` 目录完整抽取而来，只保留与选题相关的代码、文档与证据。线上地址：**当前暂停访问**（Railway 免费试用到期后服务被回收，原域名返回 `Application not found`）；本地 `python run.py` 可完整演示，恢复步骤见「部署上线」。
 
 禾丰种植合作社的种植灌溉与农事记录场景，从「想上 AI」到「值得验证的业务需求」的完整调查材料。
 
@@ -347,11 +347,11 @@ python run.py
 
 | 项 | 当前状态 |
 | --- | --- |
-| 线上地址 | https://planting-agent-production.up.railway.app/ |
+| 线上地址 | **当前暂停访问**（Railway 免费试用到期后服务被回收，原域名返回 `Application not found`） |
 | 部署平台 | Railway（服务根目录 = 仓库根，push 自动部署） |
-| 部署日期 | 2026-11-19 |
-| 健康检查 | `/health` 返回 200，图谱 78 节点 |
-| 备选方案 | Render（`render.yaml` 已入库但未启用，作为迁移备份） |
+| 部署日期 | 2026-11-19 首次上线；2026-12 试用到期，服务与域名一并失效 |
+| 健康检查 | 暂停前 `/health` 返回 200，图谱 78 节点 |
+| 备选方案 | Render（`render.yaml` 已入库，但新建服务需绑定信用卡做 $1 身份验证，未启用） |
 
 > 免费实例休眠：首次访问需等 30–60 秒冷启动，不是服务挂了；
 > 云端未启用 Ollama：容器内无本地模型，问答自动走证据模板，服务不中断；
@@ -375,10 +375,10 @@ docker run -p 8000:8000 --env-file .env planting-agent
 2. 授权 Render 访问 `DianaCheng817/planting-agent`，选择本仓库；
 3. Render 读取蓝图后自动创建名为 `planting-agent` 的免费 Web 服务（构建根目录即仓库根）；
 4. 在服务的 Environment 页补齐 `ADMIN_USERNAME`、`ADMIN_PASSWORD`（蓝图已自动注入随机 `JWT_SECRET`），按需配置远程模型；
-5. 若启用备选方案，Render 会分配形如 `https://planting-agent-xxxx.onrender.com` 的公网地址；当前线上地址以 Railway 为准；
+5. 若启用备选方案，Render 会分配形如 `https://planting-agent-xxxx.onrender.com` 的公网地址；当前线上服务暂停，两条路都需重新部署才能访问；
 6. 打开该地址验证：首页 `/`、`/docs`、`/health`、Wiki 浏览、注册登录与问答链路。
 
-**Railway 部署步骤（当前使用）**：
+**Railway 部署步骤（恢复线上时再走一遍）**：
 
 1. 用 GitHub / Google / 邮箱登录 <https://railway.com>；
 2. New Project → **Deploy from GitHub repo** → 授权并选择 `DianaCheng817/planting-agent`；
@@ -391,27 +391,27 @@ docker run -p 8000:8000 --env-file .env planting-agent
 > 账号授权属于平台侧人工操作，脚本无法代劳；未配置平台账号时，本地 `python run.py` 完全可用。
 > 免费套餐首次部署有冷启动，首次访问可能等待 30–60 秒。
 
-**正式公网 MVP 网址（永久固定，平台托管，已实测）**：
+**原公网 MVP 网址（已暂停，记录保留备查）**：
 
 | 项目 | 内容 |
 |---|---|
-| 公网首页 | **https://planting-agent-production.up.railway.app/** |
-| 接口文档 | https://planting-agent-production.up.railway.app/docs |
-| 健康检查 | https://planting-agent-production.up.railway.app/health |
-| 托管平台 | Railway（账号 DianaCheng817，项目 `planting-agent`，production 环境） |
+| 公网首页（原） | ~~https://planting-agent-production.up.railway.app/~~ 当前返回 `Application not found` |
+| 接口文档（原） | ~~https://planting-agent-production.up.railway.app/docs~~ |
+| 健康检查（原） | ~~https://planting-agent-production.up.railway.app/health~~ |
+| 托管平台 | Railway（账号 DianaCheng817，项目 `planting-agent`，production 环境；试用到期后服务离线） |
 | 部署方式 | 连接 GitHub 仓库 `DianaCheng817/planting-agent` 的 `main` 分支，Root Directory = 仓库根，NIXPACKS 构建，自动部署（push 即更新） |
-| 实测结果 | 首页 / `/health` / `/docs` / `/openapi.json` 均 HTTP 200；注册→登录→问答（Harness 100 分、证据 f02/f40）→Wiki 溯源 f12→越权拦截，全链路公网实测通过 |
+| 实测结果 | 暂停前实测：首页 / `/health` / `/docs` / `/openapi.json` 均 HTTP 200；注册→登录→问答（Harness 100 分、证据 f02/f40）→Wiki 溯源 f12→越权拦截，全链路公网通过 |
 | 首页截图 | `screenshots/mvp-railway-permanent.png` |
 
-> 该地址为平台分配的**永久固定域名**，不依赖本机进程，关机后老师仍可访问；代码 push 到仓库会自动重新部署。
-> 关键修复：Railway 注入 `PORT` 环境变量，启动命令必须用 `sh -c 'exec uvicorn ... --port $PORT'` 做 shell 展开（见 `Dockerfile` 与 `scripts/expose_public.bat`）。
-> 管理员默认账号：`admin` / `Planting@MVP2026`（密码由环境变量 `ADMIN_PASSWORD` 注入，可随时在 Railway Variables 修改）。
+> 该地址曾是平台分配的固定域名，但**试用期到期后不再可用**，当前访问返回 `Application not found`；如需线上演示，按上方步骤重新部署并生成新域名，再更新本表。
+> 关键修复：平台注入 `PORT` 环境变量，启动命令必须用 `sh -c 'exec uvicorn ... --port $PORT'` 做 shell 展开（见 `Dockerfile` 与 `scripts/expose_public.bat`）。
+> 管理员默认账号：`admin` / `Planting@MVP2026`（密码由环境变量 `ADMIN_PASSWORD` 注入，可在平台控制台修改）。
 
 **备用：本地演示临时地址**（无需账号、随时可开）：
 
 > `cloudflared tunnel --url http://127.0.0.1:8000 --protocol http2` 会生成形如
-> `https://xxx.trycloudflare.com` 的临时地址，依赖本机服务与隧道进程运行，关机即失效，仅作离线演示兜底；
-> 双击 `scripts\expose_public.bat` 可一键启动"本地服务 + 隧道"。**正式访问请用上方 Railway 固定网址。**
+> `https://xxx.trycloudflare.com` 的临时地址，依赖本机服务与隧道进程运行，关机即失效；
+> 双击 `scripts\expose_public.bat` 可一键启动「本地服务 + 隧道」。**线上服务恢复前，这是唯一可用的公网演示方式。**
 
 ### 验证与产出
 
