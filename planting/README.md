@@ -1,6 +1,6 @@
 # 种植灌溉与农事记录 · 调研智能体 MVP
 
-> 本仓库是《开源创新思维》课程卓越班综合项目的**独立选题仓库**（`planting-agent`），提交历史由课程总仓 `DianaCheng` 的 `planting/` 目录完整抽取而来，只保留与选题相关的代码、文档与证据。线上地址：**当前暂停访问**（Railway 免费试用到期后服务被回收，原域名返回 `Application not found`）；本地 `python run.py` 可完整演示，恢复步骤见「部署上线」。
+> 本仓库是《开源创新思维》课程卓越班综合项目的**独立选题仓库**（`planting-agent`），提交历史由课程总仓 `DianaCheng` 的 `planting/` 目录完整抽取而来，只保留与选题相关的代码、文档与证据。线上地址：**https://temporary-activities-about-periodic.trycloudflare.com/**（Cloudflare 隧道指向本机运行的 FastAPI 服务，2026-12-31 实测可用；隧道地址每次重开都会变化，失效时按「部署上线」重开）。
 
 禾丰种植合作社的种植灌溉与农事记录场景，从「想上 AI」到「值得验证的业务需求」的完整调查材料。
 
@@ -347,15 +347,19 @@ python run.py
 
 | 项 | 当前状态 |
 | --- | --- |
-| 线上地址 | **当前暂停访问**（Railway 免费试用到期后服务被回收，原域名返回 `Application not found`） |
-| 部署平台 | Railway（服务根目录 = 仓库根，push 自动部署） |
-| 部署日期 | 2026-11-19 首次上线；2026-12 试用到期，服务与域名一并失效 |
-| 健康检查 | 暂停前 `/health` 返回 200，图谱 78 节点 |
-| 备选方案 | Render（`render.yaml` 已入库，但新建服务需绑定信用卡做 $1 身份验证，未启用） |
+| 线上地址 | **https://temporary-activities-about-periodic.trycloudflare.com/**（2026-12-31 实测可用） |
+| 部署形态 | 本机 FastAPI 服务（`python run.py --port 8000`）+ Cloudflare 临时隧道，**不使用独立服务器 / 云主机** |
+| 部署日期 | 2026-11-19 首次上线（Railway）；2026-12 试用到期；2026-12-31 改为「本机 + 隧道」重新对外开放 |
+| 健康检查 | `/health` 返回 200，图谱 78 节点 / 84 边；`/api/skills` 返回 9 个 Skill；`/api/agents` 返回 3 个 Agent |
+| 可用范围 | 首页 `/`、登录页 `/login`、`/docs`、`/api/*` 全部公网可达，注册 → 登录 → 问答链路已实测通过 |
+| 已知限制 | 隧道地址随重启变化；关闭本机服务或关机即失效；无 SLA、不做长期托管 |
+| 备选方案 | Railway（试用到期，需付费升级）、Render（需绑卡做 $1 验证）、Hugging Face（Docker Space 需 PRO）、Koyeb（已停止新部署）——免费额度均已收紧，故回到本机 + 隧道 |
 
-> 免费实例休眠：首次访问需等 30–60 秒冷启动，不是服务挂了；
-> 云端未启用 Ollama：容器内无本地模型，问答自动走证据模板，服务不中断；
-> 环境变量：`JWT_SECRET`（必须随机）、`ADMIN_USERNAME`、`ADMIN_PASSWORD` 均在平台控制台配置，不入库。
+> 为什么不租独立服务器：本项目是单进程 FastAPI + 本地文件存储（`kg_store/`、`data/users.json`），
+> 日常演示与评审访问量极小，一台普通电脑即可承载，省掉服务器费用与运维；
+> 公网入口由 Cloudflare 隧道提供，**服务或隧道进程停止即不可访问**，重开时地址会变；
+> 本机装好 Ollama 时问答走 `qwen3:0.6b`，未装时自动回退证据模板，服务不中断；
+> 环境变量：`JWT_SECRET`（必须随机）、`ADMIN_USERNAME`、`ADMIN_PASSWORD` 由 `config.yaml` 或环境变量提供，不入库。
 
 容器方式：
 
@@ -375,7 +379,7 @@ docker run -p 8000:8000 --env-file .env planting-agent
 2. 授权 Render 访问 `DianaCheng817/planting-agent`，选择本仓库；
 3. Render 读取蓝图后自动创建名为 `planting-agent` 的免费 Web 服务（构建根目录即仓库根）；
 4. 在服务的 Environment 页补齐 `ADMIN_USERNAME`、`ADMIN_PASSWORD`（蓝图已自动注入随机 `JWT_SECRET`），按需配置远程模型；
-5. 若启用备选方案，Render 会分配形如 `https://planting-agent-xxxx.onrender.com` 的公网地址；当前线上服务暂停，两条路都需重新部署才能访问；
+5. 若启用备选方案，Render 会分配形如 `https://planting-agent-xxxx.onrender.com` 的公网地址（当前对外入口是本机 + 隧道，本项仅作迁移备份启用）；
 6. 打开该地址验证：首页 `/`、`/docs`、`/health`、Wiki 浏览、注册登录与问答链路。
 
 **Railway 部署步骤（恢复线上时再走一遍）**：
@@ -403,15 +407,22 @@ docker run -p 8000:8000 --env-file .env planting-agent
 | 实测结果 | 暂停前实测：首页 / `/health` / `/docs` / `/openapi.json` 均 HTTP 200；注册→登录→问答（Harness 100 分、证据 f02/f40）→Wiki 溯源 f12→越权拦截，全链路公网通过 |
 | 首页截图 | `screenshots/mvp-railway-permanent.png` |
 
-> 该地址曾是平台分配的固定域名，但**试用期到期后不再可用**，当前访问返回 `Application not found`；如需线上演示，按上方步骤重新部署并生成新域名，再更新本表。
+> 该地址曾是平台分配的固定域名，**试用期到期后不再可用**，访问返回 `Application not found`；此段仅作部署演进记录，当前可访问地址以上方「部署上线」表为准。
 > 关键修复：平台注入 `PORT` 环境变量，启动命令必须用 `sh -c 'exec uvicorn ... --port $PORT'` 做 shell 展开（见 `Dockerfile` 与 `scripts/expose_public.bat`）。
-> 管理员默认账号：`admin` / `Planting@MVP2026`（密码由环境变量 `ADMIN_PASSWORD` 注入，可在平台控制台修改）。
+> 管理员账号：`admin` / `admin123`（`data/users.json` 中已存在；首次启动也可用 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 注入初始账号）。
 
-**备用：本地演示临时地址**（无需账号、随时可开）：
+**当前公网演示入口（本机服务 + Cloudflare 隧道，使用中）**：
 
-> `cloudflared tunnel --url http://127.0.0.1:8000 --protocol http2` 会生成形如
-> `https://xxx.trycloudflare.com` 的临时地址，依赖本机服务与隧道进程运行，关机即失效；
-> 双击 `scripts\expose_public.bat` 可一键启动「本地服务 + 隧道」。**线上服务恢复前，这是唯一可用的公网演示方式。**
+| 项目 | 内容 |
+|---|---|
+| 公网首页 | **https://temporary-activities-about-periodic.trycloudflare.com/** |
+| 接口文档 | <https://temporary-activities-about-periodic.trycloudflare.com/docs> |
+| 健康检查 | <https://temporary-activities-about-periodic.trycloudflare.com/health> |
+| 部署形态 | 本机 `python run.py --port 8000` + `cloudflared tunnel --url http://127.0.0.1:8000 --protocol http2`（不占用独立服务器） |
+| 实测（2026-12-31） | `/` 200、`/login` 200、`/docs` 200、`/health` 200（78 节点 / 84 边）、`/api/skills` 200（9 个 Skill）、`/api/agents` 200（3 个 Agent）、`admin` / `admin123` 登录成功、`POST /api/chat` 返回带证据的回答 |
+
+> 隧道地址由 Cloudflare 随机分配，**重启后以新地址为准**；依赖本机服务与隧道进程，关机即失效。
+> 一键启动：双击 `scripts\expose_public.bat`（先 `pip install -r requirements.txt`，并把 `cloudflared.exe` 放进 `scripts/`）。
 
 ### 验证与产出
 
