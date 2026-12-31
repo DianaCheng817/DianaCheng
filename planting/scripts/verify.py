@@ -32,6 +32,7 @@ from app.services.stage import stage_service           # noqa: E402  关卡生�
 from app.rag.retriever import retriever                # noqa: E402  RAG 检索器
 from app.services.chat import chat_service             # noqa: E402  问答服务
 from app.auth import security as auth_security         # noqa: E402  密码哈希与令牌
+from app.skills.registry import AGENTS, SKILLS, get_skill   # noqa: E402  Skill / Agent 登记表
 
 
 class Checker:
@@ -215,6 +216,51 @@ def check_rag_auth(c: Checker) -> None:
     c.expect("sources" in result and "source" in result, "问答返回来源与通道字段")
 
 
+def check_skills(c: Checker) -> None:
+    """验证 Skill 层登记表：字段完整、名称唯一、Agent 交叉引用闭合、实现路径真实存在。
+
+    入参：c 断言收集器。
+    出参：无。
+    失败行为：不抛异常，异常由断言记录。
+    """
+    print("\n[6] Skill 层登记")   # 分组标题
+
+    c.expect(len(SKILLS) == 9, "Skill 数量为 9", f"实际 {len(SKILLS)}")                    # 清单规模固定，增删要同步文档
+    names = [s["name"] for s in SKILLS]                                                   # 取出全部机器名
+    c.expect(len(set(names)) == len(names), "Skill 名称唯一", str(names))                   # 重名会让 /api/skills/{name} 二义
+
+    agent_names = {a["name"] for a in AGENTS}                                             # Agent 名称集合，用于反查
+    required = ("name", "title", "group", "purpose", "inputs", "outputs",
+                "callers", "implementation", "endpoint", "access", "guarantee")            # 必填字段清单
+
+    for skill in SKILLS:                                                                  # 逐个 Skill 检查
+        missing = [k for k in required if not skill.get(k)]                               # 缺字段即判失败
+        c.expect(not missing, f"{skill['name']} 字段完整", str(missing))
+        c.expect(all("name" in i and "type" in i and "desc" in i for i in skill["inputs"]),
+                 f"{skill['name']} 输入字段带名称/类型/说明")
+        c.expect(all("name" in o and "type" in o and "desc" in o for o in skill["outputs"]),
+                 f"{skill['name']} 输出字段带名称/类型/说明")
+        c.expect(all(caller in agent_names for caller in skill["callers"]),
+                 f"{skill['name']} 调用方均在 Agent 清单内", str(skill["callers"]))
+        # 实现位置写成「文件 :: 类.方法」，前半段必须是仓库里真实存在的文件
+        target = skill["implementation"].split("::")[0].strip()                          # 只取文件部分
+        c.expect((ROOT / target).exists(), f"{skill['name']} 实现文件存在", target)
+
+    all_skill_names = set(names)                                                          # Skill 名称集合
+    for agent in AGENTS:                                                                  # 逐个 Agent 检查
+        c.expect(len(agent["skills"]) >= 1, f"{agent['name']} 至少调用一个 Skill")
+        c.expect(all(s in all_skill_names for s in agent["skills"]),
+                 f"{agent['name']} 引用的 Skill 均存在", str(agent["skills"]))
+
+    detail = get_skill("harness_check")                                                    # 取一个已知 Skill 的完整定义
+    c.expect(any(o["name"] == "score" for o in detail["outputs"]), "harness_check 输出含 score")   # 输出定义可用
+    try:
+        get_skill("not_exist_skill")                                                       # 故意取不存在的名称
+        c.expect(False, "未知 Skill 应抛异常")
+    except Exception:
+        c.expect(True, "未知 Skill 被拒绝")                                                 # 必须抛业务异常
+
+
 def check_online(c: Checker) -> None:
     """验证 HTTP 接口（需服务已启动）。
 
@@ -222,7 +268,7 @@ def check_online(c: Checker) -> None:
     出参：无。
     失败行为：连接失败时记录为失败项，不抛异常。
     """
-    print("\n[6] HTTP 接口（在线模式）")   # 分组标题
+    print("\n[7] HTTP 接口（在线模式）")   # 分组标题
     import requests   # 延迟导入，离线模式不需要该依赖
 
     base = f"http://{config.service.host}:{config.service.port}"   # 用配置拼地址，不硬编码
@@ -312,8 +358,9 @@ def main() -> int:
     check_harness(c)     # 第 3 组
     check_generation(c)  # 第 4 组
     check_rag_auth(c)    # 第 5 组
+    check_skills(c)      # 第 6 组
     if args.online:      # 仅在 --online 时执行
-        check_online(c)  # 第 6 组
+        check_online(c)  # 第 7 组
 
     print("\n" + "=" * 60)                              # 汇总分隔线
     print(f"通过 {c.passed} 项 / 失败 {c.failed} 项")     # 总数

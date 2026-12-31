@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles  # 静态资源挂载
 from app.api.auth_routes import router as auth_router                 # 鉴权与用户管理路由
 from app.api.chat_routes import router as chat_router                 # 问答与检索路由
 from app.api.routes import router                                     # 全部业务路由
+from app.api.skill_routes import router as skill_router               # Skill 层清单路由
 from app.auth.store import store                                      # 用户台账单例
 from app.core.config import PROJECT_ROOT, config                      # 全局配置单例
 from app.core.exceptions import BizError, biz_exception_handler, global_exception_handler  # 统一异常出口
@@ -61,6 +62,7 @@ app.add_exception_handler(Exception, global_exception_handler)  # 未预期异�
 app.include_router(router)            # 知识图谱 / 关卡生成 / Harness 业务路由
 app.include_router(auth_router)       # 注册、登录、用户管理、审计
 app.include_router(chat_router)       # RAG 检索与问答
+app.include_router(skill_router)      # Skill / Agent 清单（公开只读）
 
 # 前端静态页面：static 目录挂载到 /static，根路径返回单页
 _STATIC_DIR = PROJECT_ROOT / "app" / "static"
@@ -70,11 +72,5 @@ if _STATIC_DIR.exists():
 
 @app.get("/", include_in_schema=False)
 async def index() -> FileResponse:
-    """返回工作台入口（前端会根据登录态决定是否跳转登录页）。"""
+    """返回前端单页入口。"""
     return FileResponse(_STATIC_DIR / "index.html")
-
-
-@app.get("/login", include_in_schema=False)
-async def login_page() -> FileResponse:
-    """返回登录/注册页（独立页面，登录入口不再放在标题栏）。"""
-    return FileResponse(_STATIC_DIR / "login.html")
